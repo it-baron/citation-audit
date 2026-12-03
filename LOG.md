@@ -417,3 +417,37 @@ reaches all of them. Hosted flow is reached by both local and live runners.
 Usages verifies these executable references; assertions were read separately.
 Product runtime and plugin0.3.5 bytes are unchanged. Metadata naming observations
 are observe-only; no fresh Glama score or marketplace approval is claimed.
+
+## Bound worker cleanup and preserve safe failure diagnostics
+
+REQ-009/REQ-012: A real 10 MB stdout/stderr regression reproduced a worker
+cleanup hang before the fix: both cases reached the independent five-second
+outer deadline. Cancelling bounded readers left a paused pipe while cleanup
+awaited process exit without a deadline. Cleanup now discards remaining output
+while terminating only the owned child/group, uses bounded TERM/KILL/reap waits,
+and preserves the original output-limit, timeout or cancellation result.
+
+Worker failures now retain an allowlisted exception-class and phase in the
+internal envelope. The parent emits a WARNING containing those fixed values
+only, including failures before or after a valid envelope. Arbitrary envelope
+text, exception messages, document content, paths, account IDs and credentials
+are excluded. The public generic processing-error contract is unchanged.
+This improves future diagnosis; the first live upload failure recorded above
+is still unexplained and is not claimed to be fixed.
+
+Verification: RED was retained with three missing-diagnostic assertions and
+two full-pipe subtest timeouts. Final 106 affected tests PASS in 42.758 seconds;
+Ruff and scoped strict mypy PASS. New regressions use real workers for known
+errors, parent process/response failures, both output channels in owned-group
+and inherited-group modes, cancellation and subsequent-call recovery. Only
+the malformed-envelope boundary is mocked for log-injection assertions.
+
+Wingbox impact preceded edits/tests; diff_functions HEAD identified the six
+changed functions and usages confirmed run_bounded/run_operation test callers.
+Direct hosted_server/hosted_tools dependents are covered by hosted limits,
+server, OAuth and observability tests. The ingestion path and its indirect
+api/store/quote_context/quote_verification/reference_audit consumers are covered
+by library, quotation, document audit, evidence graph and real CLI tests;
+github_setup_snapshot is covered by real Git/LFS setup tests. Existing app and
+example wrappers were not separately exercised in this focused runtime change.
+Linux deployment verification remains a separate delivery step.
