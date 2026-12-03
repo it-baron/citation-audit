@@ -26,7 +26,18 @@ assistant client and may be processed or retained by its provider. Source files
 require account authorization and are not published as public downloads. Access
 is account scoped; an administrator entitlement does not bypass that boundary.
 
-Installation alone uploads nothing. There is no background folder synchronization,
-automatic library export, or GitHub upload in this hosted plugin. The separate
-local and CLI plugin packages have different storage behavior and their own
-privacy descriptions.
+Installation alone uploads nothing. There is no background folder synchronization
+or automatic library export. The bundled CLI skills execute on the computer
+providing the assistant's local executor. Library selection is explicit; local
+documents and SQLite registries stay in that folder, and the connection file
+records local paths. Removing the plugin does not erase those libraries or
+reports. Local and hosted libraries are not synchronized.
+
+The CLI launcher downloads pinned software and dependencies. Requested CLI
+output and excerpts read by the assistant can reach its provider under the
+user's account settings; local storage does not imply local-only conversation
+processing. Requested GitHub setup prepares a private repository snapshot and
+workflow without committing or pushing. A separately authorized push can upload
+sources and registries through Git LFS; the generated workflow retains reports,
+which may contain excerpts, for seven days. These copies follow the destination's
+access controls and retention settings.

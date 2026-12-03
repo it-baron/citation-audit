@@ -336,3 +336,33 @@ rejected and account-selection headers are not forwarded. The first entrypoint
 probe ran before the listener was ready and got connection refused; logs then
 confirmed readiness, and health 200, untrusted ingress 403 and missing credential
 401 with resource challenge passed. Test containers and volumes were removed.
+
+## Combine CLI workflows and hosted MCP for catalog review
+
+Hosted package 0.3.4 includes local setup, document audit/context and private
+GitHub preparation skills alongside the existing hosted OAuth MCP. The package
+name, server URL, OAuth client, resource, scopes and both transport files remain
+unchanged. Local commands use immutable runtime 7234835; their library selection
+and storage are explicitly separate from the hosted account. The separate local,
+CLI-only and Claude-only packages are unchanged.
+
+Portable review metadata contains exactly five positive and three negative MCP
+cases, a public synthetic PDF with its source hash and seeded quote identifiers,
+release notes and the confirmed walkthrough URL. No reviewer credentials are
+included. The walkthrough is described as the actual API-key browser playground,
+not an assistant session or OAuth recording; reviewer OAuth protocol checks were
+performed separately. Negative hosted cases do not silently fall back to local
+filesystem execution.
+
+Verification: seven existing CLI tests passed; all five skill validations and
+the native strict Claude compatibility validator passed. Portable schema, review
+case shape, relative links, privacy scan, unchanged MCP bytes, preserved other
+packages and ZIP integrity passed. The pinned uvx runtime completed nine help
+commands, isolated setup/create/connect/status, synthetic PDF import, an exact
+DOCX audit (exit 0), an altered quotation/wrong-page audit (exit 1), and source
+context retrieval (ready). The first smoke harness compared an uncanonicalized
+temporary path; its assertion was corrected to compare the resolved path, and
+the original failed harness was retained. No default user connection changed.
+Wingbox source queries checked the real CLI/setup/GitHub command contracts;
+pre-edit impact identified these package/document paths as non-source or new.
+Catalog validation, approval and publication remain portal-owned checks.

@@ -1,12 +1,20 @@
 ---
 name: citation-hosted-setup
-description: Connect to the hosted Citation Audit library, inspect available documents and import source files when the user requests hosted indexing.
+description: Choose Citation Audit's local CLI or hosted MCP workflow, connect the hosted library and import source files when hosted indexing is requested.
 ---
 
 # Connect the hosted library
 
 Default: reuse the connected account and call `list_documents`. Installation
 alone does not upload documents or connect a local research directory.
+
+For an explicitly local library, whole-DOCX CLI audit or private GitHub CI task,
+use [CLI setup](../citation-cli-setup/SKILL.md) and its linked review/GitHub
+skills instead. CLI execution requires a local executor, Python 3.11+ and uvx;
+PDF extraction also needs Poppler. Local work does not require hosted OAuth.
+If the host lacks a local executor, explain that limitation. Local and hosted
+libraries are separate: never assume they contain the same documents or switch
+between them without making the selected source library clear.
 
 If the MCP connection needs authentication, use the client's connection flow.
 The portable OpenAI package signs in with OAuth through

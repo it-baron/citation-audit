@@ -1,7 +1,7 @@
 {
   "name": "citation-audit-hosted",
-  "version": "0.3.3",
-  "description": "Search hosted sources and check quotations, pages and scientific claim support.",
+  "version": "0.3.4",
+  "description": "Audit local documents with the CLI or verify quotations through a hosted source library.",
   "author": {
     "name": "Aileron Technologies",
     "url": "https://platform.aileron-tech.com"
