@@ -1,0 +1,224 @@
+{
+  "agent_behavior": "Not executed by this deterministic suite. Configured-model agent reports are separate evidence.",
+  "boundary": "Real local CLI/Git/LFS/Citation HTTP/workers; GitHub and entitlement provider responses are fixtures, not real Ory/GitHub acceptance.",
+  "checks": [
+    {
+      "detail": "Real stubborn child/descendant killed within bounded harness deadline",
+      "id": "harness-deadline",
+      "status": "passed"
+    },
+    {
+      "detail": "10MB stdout and stderr separately exceed caps, drain after kill and preserve failure cause",
+      "id": "harness-output",
+      "status": "passed"
+    },
+    {
+      "detail": "Owned group cleanup also removes descendants after leader exits",
+      "id": "harness-orphan",
+      "status": "passed"
+    },
+    {
+      "detail": "Existing real worker timeout/output/archive metadata regressions pass; memory enforcement is Linux-only",
+      "id": "hosted-resource-adapter",
+      "status": "passed"
+    },
+    {
+      "detail": "create/connect/status and failed nonempty create preserve selected library",
+      "id": "cli-setup",
+      "status": "passed"
+    },
+    {
+      "detail": "Real PDF extraction, SHA duplicate reuse and original bytes preserved",
+      "id": "cli-import",
+      "status": "passed"
+    },
+    {
+      "detail": "Numbered bibliography: literal quote exits0; negation/wrong page exits1; existing report exits2 unchanged",
+      "id": "cli-audit",
+      "status": "passed"
+    },
+    {
+      "detail": "An unregistered bibliography identity cannot inherit an exact quote's passing attribution",
+      "id": "cli-unresolved",
+      "status": "passed"
+    },
+    {
+      "detail": "Literal source text, physical page and actual SHA match; unknown quote is explicit",
+      "id": "cli-context",
+      "status": "passed"
+    },
+    {
+      "detail": "Real graph validate/search operate on synthetic literal provenance, not scientific approval",
+      "id": "cli-graph",
+      "status": "passed"
+    },
+    {
+      "detail": "Missing remote/public repository blocked; stalled gh returned CLI exit2 inside90s (not outer kill)",
+      "id": "github-negative",
+      "status": "passed"
+    },
+    {
+      "detail": "Real Git/LFS portable snapshot and observe workflow; source/index preserved; GitHub metadata fixture, no push",
+      "id": "github-positive",
+      "status": "passed"
+    },
+    {
+      "detail": "Supported2025 initialization; modern2026 rejected; unknown method and fallback bounded",
+      "id": "hosted-protocol",
+      "status": "passed"
+    },
+    {
+      "detail": "Dynamic tools/list equals eight covered tools; schemas retained and checked",
+      "id": "hosted-inventory",
+      "status": "passed"
+    },
+    {
+      "detail": "Authorized synthetic PDF import and SHA duplicate reuse",
+      "id": "hosted-upload",
+      "status": "passed"
+    },
+    {
+      "detail": "Imported source appears in authenticated library",
+      "id": "hosted-list",
+      "status": "passed"
+    },
+    {
+      "detail": "Document content includes physical page and bbox",
+      "id": "hosted-document",
+      "status": "passed"
+    },
+    {
+      "detail": "BM25 source filter retrieves exact passage ID",
+      "id": "hosted-search",
+      "status": "passed"
+    },
+    {
+      "detail": "Complete stored quotation equals synthetic original",
+      "id": "hosted-quote",
+      "status": "passed"
+    },
+    {
+      "detail": "Literal exact vs negated mismatch, source/page/hash and lexical differences; no semantic proof",
+      "id": "hosted-verification",
+      "status": "passed"
+    },
+    {
+      "detail": "Literal context/current SHA/page; full-source coverage unknown, support assessed separately",
+      "id": "hosted-context",
+      "status": "passed"
+    },
+    {
+      "detail": "Bibliography API responds; imported source citation is available in document metadata",
+      "id": "hosted-bibliography",
+      "status": "passed"
+    },
+    {
+      "detail": "Authenticated source download preserves bytes/hash and206 range",
+      "id": "hosted-files",
+      "status": "passed"
+    },
+    {
+      "detail": "Invalid credential denied before library access; live mode uses supplied OAuth",
+      "id": "hosted-auth",
+      "status": "passed"
+    },
+    {
+      "detail": "Unknown IDs, private/server paths, invalid base64 and argument bounds rejected",
+      "id": "hosted-inputs",
+      "status": "passed"
+    },
+    {
+      "detail": "Two valid authorized accounts: both directions reject foreign synthetic source IDs and bytes",
+      "id": "hosted-isolation",
+      "status": "passed"
+    },
+    {
+      "detail": "Valid request succeeds after auth, argument and isolation failures",
+      "id": "hosted-recovery",
+      "status": "passed"
+    },
+    {
+      "detail": "Serialized calls without fixed pacing; 0 explicit bounded429 Retry-After waits",
+      "id": "hosted-rate-observation",
+      "status": "passed"
+    },
+    {
+      "detail": "Second partial body503 before buffering; aborted first request releases slot for next200",
+      "id": "hosted-body-admission",
+      "status": "passed"
+    }
+  ],
+  "mode": "offline",
+  "package": {
+    "kind": "zip",
+    "sha256": "fff5f6989446c544c39bef5e0bac67fd73067a8826cadb898c5cefb963d1ac6f",
+    "skills": [
+      "citation-cli-github",
+      "citation-cli-review",
+      "citation-cli-setup",
+      "citation-hosted-setup",
+      "source-grounded-review"
+    ],
+    "version": "0.3.5"
+  },
+  "required_checks": [
+    "cli-audit",
+    "cli-context",
+    "cli-graph",
+    "cli-import",
+    "cli-setup",
+    "cli-unresolved",
+    "github-negative",
+    "github-positive",
+    "harness-deadline",
+    "harness-orphan",
+    "harness-output",
+    "hosted-auth",
+    "hosted-bibliography",
+    "hosted-body-admission",
+    "hosted-context",
+    "hosted-document",
+    "hosted-files",
+    "hosted-inputs",
+    "hosted-inventory",
+    "hosted-isolation",
+    "hosted-list",
+    "hosted-protocol",
+    "hosted-quote",
+    "hosted-recovery",
+    "hosted-search",
+    "hosted-upload",
+    "hosted-verification"
+  ],
+  "seconds": 76.991,
+  "semantic_support": "Not inferred from literal matching, hash checks or lexical scores.",
+  "skill_workflow_coverage": {
+    "citation-cli-github": [
+      "github-positive",
+      "github-negative"
+    ],
+    "citation-cli-review": [
+      "cli-audit",
+      "cli-unresolved",
+      "cli-context",
+      "cli-graph"
+    ],
+    "citation-cli-setup": [
+      "cli-setup",
+      "cli-import"
+    ],
+    "citation-hosted-setup": [
+      "hosted-list",
+      "hosted-upload",
+      "hosted-auth"
+    ],
+    "source-grounded-review": [
+      "hosted-search",
+      "hosted-verification",
+      "hosted-context",
+      "hosted-bibliography"
+    ]
+  },
+  "status": "passed",
+  "uncovered": []
+}

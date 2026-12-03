@@ -1,0 +1,43 @@
+{
+  "requirement": "REQ-012",
+  "package": "plugins/citation-audit-hosted",
+  "hosted_tools": {
+    "upload_document": "hosted-upload",
+    "list_documents": "hosted-list",
+    "get_document": "hosted-document",
+    "search_quotes": "hosted-search",
+    "get_quote": "hosted-quote",
+    "verify_quote": "hosted-verification",
+    "get_quote_context": "hosted-context",
+    "get_bibliography": "hosted-bibliography"
+  },
+  "skills": {
+    "citation-cli-setup": ["cli-setup", "cli-import"],
+    "citation-cli-review": ["cli-audit", "cli-unresolved", "cli-context", "cli-graph"],
+    "citation-cli-github": ["github-positive", "github-negative"],
+    "citation-hosted-setup": ["hosted-list", "hosted-upload", "hosted-auth"],
+    "source-grounded-review": ["hosted-search", "hosted-verification", "hosted-context", "hosted-bibliography"]
+  },
+  "offline_required": [
+    "harness-deadline", "harness-output", "harness-orphan",
+    "cli-setup", "cli-import", "cli-audit", "cli-unresolved", "cli-context", "cli-graph",
+    "github-positive", "github-negative", "hosted-protocol", "hosted-inventory",
+    "hosted-upload", "hosted-list", "hosted-document", "hosted-search", "hosted-quote",
+    "hosted-verification", "hosted-context", "hosted-bibliography", "hosted-files",
+    "hosted-auth", "hosted-inputs", "hosted-isolation", "hosted-recovery", "hosted-body-admission"
+  ],
+  "live_required": [
+    "hosted-protocol", "hosted-inventory", "hosted-upload", "hosted-list",
+    "hosted-document", "hosted-search", "hosted-quote", "hosted-verification",
+    "hosted-context", "hosted-bibliography", "hosted-files", "hosted-auth",
+    "hosted-inputs", "hosted-isolation", "hosted-recovery"
+  ],
+  "limits": {
+    "stage_seconds": 480,
+    "http_seconds": 45,
+    "http_response_bytes": 4194304,
+    "request_bytes": 1048576,
+    "retry_attempts": 1
+  },
+  "scope": "Deterministic CLI and real HTTP protocol workflows; not an agent behavior or scientific support verdict. Offline GitHub and entitlement responses are explicit provider boundary fixtures. Live requires real OAuth and a second separately authorized account."
+}

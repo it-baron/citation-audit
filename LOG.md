@@ -381,3 +381,39 @@ explicit prompt/capability bounds and unchanged review/auth assertions passed;
 native strict Claude compatibility passed. The pinned CLI source is unchanged
 from the previously exercised runtime, so the existing seven-test and real CLI
 flow evidence remains applicable. The portal must rescan the corrected ZIP.
+
+## Persist sequential Citation acceptance workflows
+
+REQ-012 adds an explicit tests/e2e runner and scenario manifest for all eight
+declared hosted tools and five packaged skill workflows. Real CLI, PDF/DOCX,
+Git/LFS, HTTP/worker, two-account isolation, source hash/page/range and abort
+recovery checks use synthetic material. Offline entitlement/GitHub responses
+are provider fixtures; live mode requires actual OAuth and another valid
+account. Skill command coverage is not an agent behavior or scientific-support
+verdict. There is no fixed one-request-per-second pacing. A known admission429
+may be retried once only with a bounded Retry-After; waits are recorded.
+
+The harness owns process groups, caps stdout/stderr and HTTP bodies, and drains
+full pipes after termination. Real10MB stdout/stderr and stubborn-descendant
+probes pass, including a group whose leader already exited. The stalled GitHub
+fixture returns the CLI's own60-second bounded failure, not an outer test kill.
+Personal configuration, existing libraries and Git index are preserved. No
+research files or credentials enter this commit.
+
+Verification: offline29 checks PASS in76.991s. Initial live run failed after
+protocol/inventory at upload_document with generic isError; retained unchanged.
+The diagnostic run added safe error/fixture retention and passed16 checks in
+9.526s, using a fresh synthetic PDF run identifier. No runtime/deployment change
+occurred; this is not a claim that the initial failure was fixed. The runtime
+currently erases processing exception details and logs rejection at INFO, so
+the first cause remains unknown. Versioned JSON receipts are under
+docs/e2e-receipts/2026-12-03-v1. Strict mypy initially found nine test typing
+errors; all were corrected. Final scoped strict mypy and Ruff pass.
+
+Wingbox quick/analyze/impact preceded source inspection and edits; new paths
+were initially absent, then the graph exposed harness dependents cli_flows,
+hosted_flows, local_hosted, process_checks and __main__. The offline runner
+reaches all of them. Hosted flow is reached by both local and live runners.
+Usages verifies these executable references; assertions were read separately.
+Product runtime and plugin0.3.5 bytes are unchanged. Metadata naming observations
+are observe-only; no fresh Glama score or marketplace approval is claimed.

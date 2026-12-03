@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "detail": "Supported2025 initialization; modern2026 rejected; unknown method and fallback bounded",
+      "id": "hosted-protocol",
+      "status": "passed"
+    },
+    {
+      "detail": "Dynamic tools/list equals eight covered tools; schemas retained and checked",
+      "id": "hosted-inventory",
+      "status": "passed"
+    }
+  ],
+  "failure": "Tool upload_document returned isError",
+  "failure_kind": "AssertionError",
+  "mode": "live",
+  "package": {
+    "kind": "zip",
+    "sha256": "fff5f6989446c544c39bef5e0bac67fd73067a8826cadb898c5cefb963d1ac6f",
+    "skills": [
+      "citation-cli-github",
+      "citation-cli-review",
+      "citation-cli-setup",
+      "citation-hosted-setup",
+      "source-grounded-review"
+    ],
+    "version": "0.3.5"
+  },
+  "seconds": 1.533,
+  "status": "failed"
+}

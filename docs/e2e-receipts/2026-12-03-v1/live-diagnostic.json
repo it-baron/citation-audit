@@ -1,0 +1,404 @@
+{
+  "agent_behavior": "Not executed by this deterministic suite. Configured-model agent reports are separate evidence.",
+  "boundary": "Real hosted HTTP with primary OAuth and separately authorized second account; not a native installed assistant or provider review. No CLI/skill behavior execution is claimed by this mode alone.",
+  "checks": [
+    {
+      "detail": "Supported2025 initialization; modern2026 rejected; unknown method and fallback bounded",
+      "id": "hosted-protocol",
+      "status": "passed"
+    },
+    {
+      "detail": "Dynamic tools/list equals eight covered tools; schemas retained and checked",
+      "id": "hosted-inventory",
+      "status": "passed"
+    },
+    {
+      "detail": "Authorized synthetic PDF import and SHA duplicate reuse",
+      "id": "hosted-upload",
+      "status": "passed"
+    },
+    {
+      "detail": "Imported source appears in authenticated library",
+      "id": "hosted-list",
+      "status": "passed"
+    },
+    {
+      "detail": "Document content includes physical page and bbox",
+      "id": "hosted-document",
+      "status": "passed"
+    },
+    {
+      "detail": "BM25 source filter retrieves exact passage ID",
+      "id": "hosted-search",
+      "status": "passed"
+    },
+    {
+      "detail": "Complete stored quotation equals synthetic original",
+      "id": "hosted-quote",
+      "status": "passed"
+    },
+    {
+      "detail": "Literal exact vs negated mismatch, source/page/hash and lexical differences; no semantic proof",
+      "id": "hosted-verification",
+      "status": "passed"
+    },
+    {
+      "detail": "Literal context/current SHA/page; full-source coverage unknown, support assessed separately",
+      "id": "hosted-context",
+      "status": "passed"
+    },
+    {
+      "detail": "Bibliography API responds; imported source citation is available in document metadata",
+      "id": "hosted-bibliography",
+      "status": "passed"
+    },
+    {
+      "detail": "Authenticated source download preserves bytes/hash and206 range",
+      "id": "hosted-files",
+      "status": "passed"
+    },
+    {
+      "detail": "Invalid credential denied before library access; live mode uses supplied OAuth",
+      "id": "hosted-auth",
+      "status": "passed"
+    },
+    {
+      "detail": "Unknown IDs, private/server paths, invalid base64 and argument bounds rejected",
+      "id": "hosted-inputs",
+      "status": "passed"
+    },
+    {
+      "detail": "Two valid authorized accounts: both directions reject foreign synthetic source IDs and bytes",
+      "id": "hosted-isolation",
+      "status": "passed"
+    },
+    {
+      "detail": "Valid request succeeds after auth, argument and isolation failures",
+      "id": "hosted-recovery",
+      "status": "passed"
+    },
+    {
+      "detail": "Serialized calls without fixed pacing; 0 explicit bounded429 Retry-After waits",
+      "id": "hosted-rate-observation",
+      "status": "passed"
+    }
+  ],
+  "metadata": {
+    "naming_observations": [
+      {
+        "longer": "get_quote_context",
+        "mode": "observe",
+        "shorter": "get_quote"
+      }
+    ],
+    "synthetic_upload": {
+      "arguments": {
+        "authors": "Example Researcher",
+        "content_base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggMTA2ID4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNDAgNzUwIFRkIChTaGFyZWQgY2hlY2tpbmcgcm91dGluZXMgbWFrZSB0aGUgZXZpZGVuY2UgYXZhaWxhYmxlIHRvIGV2ZXJ5IHBhcnRpY2lwYW50LikgVGogRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDMxMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjQ2NwolJUVPRgoKJSBzeW50aGV0aWMtcnVuLTE3MTM4YmQ4OTI0ZjRlZWViMTQzZGY1YjVhM2I1MWFjCg==",
+        "doi": "10.1234/citation-audit-demo",
+        "filename": "synthetic-e2e.pdf",
+        "title": "Synthetic E2E source",
+        "year": "2026"
+      },
+      "sha256": "aa1f1ec1db5eba41e295cca3c765ea6a08566c7d245f4bde1af8179d7daade6c"
+    },
+    "tools": [
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Search local registered quotations and separately labelled machine-extracted passages with BM25. Returns full stored text plus search previews, exact IDs, source versions and page locators. Use get_quote to retrieve one complete record; no semantic verification is inferred.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "page": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "pdf_page": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "query": {
+              "description": "Words or double-quoted phrase; operators are treated literally.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "size": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "source": {
+              "description": "Optional exact document ID from list_documents.",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "name": "search_quotes"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "List indexed document versions with source IDs, citations, quote counts and extraction status. This enumerates the local archive, not external literature.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "description": "Optional title/author terms.",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "name": "list_documents"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Read one indexed document and its recorded passages in page/block order, with optional text or physical-page filter. Returns version metadata, page navigation and paginated passages.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Exact document ID from list_documents.",
+              "type": "string"
+            },
+            "page": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "pdf_page": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "type": "object"
+        },
+        "name": "get_document"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Return the complete stored quotation or machine-extracted passage, citation, source hash, PDF page, bounding box and original-file URL. Machine extraction is not represented as a verified quotation.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Exact passage ID from search_quotes or get_document.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "type": "object"
+        },
+        "name": "get_quote"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Retrieve a quotation by exact ID with complete literal text, source bibliography, original-file access, current source SHA256 validation and surrounding indexed passages in recorded source order. Resolve ambiguous or unverified provenance before attribution. Use the returned next_steps to read methods, results and limitations, then assess claim support separately. A window is not the whole source and this tool does not judge scientific support.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "quote_id": {
+              "description": "Exact passage ID from search_quotes, get_document or verify_quote.",
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "surrounding": {
+              "default": 2,
+              "description": "Maximum adjacent indexed passages on each side.",
+              "maximum": 10,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "quote_id"
+          ],
+          "type": "object"
+        },
+        "name": "get_quote_context"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Check supplied quote text against the local quotation corpus. Returns an exact_match, formatting_match, no_exact_match or not_found verdict, literal source wording, source/page locators and differences. When wording differs, alternatives are lexical replacement candidates, not verified claims. Preserve exact_quote when citing, inspect context and registry_verified, and resolve source_selection_required before attribution. No scientific or semantic support is inferred.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "default": 5,
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "source": {
+              "description": "Exact document ID when checking attribution to a specific work. Without it, all indexed text is searched, including drafts.",
+              "type": "string"
+            },
+            "text": {
+              "description": "Quotation to verify; preserve wording and punctuation.",
+              "maxLength": 5000,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "name": "verify_quote"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "List current publication records and source links, optionally filtered by title or author terms. Bibliographic metadata alone is not evidence that a claim is supported.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "name": "get_bibliography"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": false
+        },
+        "description": "Import authorized PDF, DOCX, TXT or Markdown bytes into your account library. Maximum 10 MiB. SHA256 duplicates are not extracted again. Returns document ID and extraction status; machine extraction is not verified transcription. Use get_document and verify_quote next.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "authors": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "content_base64": {
+              "description": "Standard base64 of original file bytes.",
+              "maxLength": 13981016,
+              "minLength": 1,
+              "type": "string"
+            },
+            "doi": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "filename": {
+              "description": "Basename only, including .pdf, .docx, .txt or .md.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "year": {
+              "maxLength": 2000,
+              "type": "string"
+            }
+          },
+          "required": [
+            "filename",
+            "content_base64"
+          ],
+          "type": "object"
+        },
+        "name": "upload_document"
+      }
+    ]
+  },
+  "mode": "live",
+  "package": {
+    "kind": "zip",
+    "sha256": "fff5f6989446c544c39bef5e0bac67fd73067a8826cadb898c5cefb963d1ac6f",
+    "skills": [
+      "citation-cli-github",
+      "citation-cli-review",
+      "citation-cli-setup",
+      "citation-hosted-setup",
+      "source-grounded-review"
+    ],
+    "version": "0.3.5"
+  },
+  "required_checks": [
+    "hosted-auth",
+    "hosted-bibliography",
+    "hosted-context",
+    "hosted-document",
+    "hosted-files",
+    "hosted-inputs",
+    "hosted-inventory",
+    "hosted-isolation",
+    "hosted-list",
+    "hosted-protocol",
+    "hosted-quote",
+    "hosted-recovery",
+    "hosted-search",
+    "hosted-upload",
+    "hosted-verification"
+  ],
+  "seconds": 9.526,
+  "semantic_support": "Not inferred from literal matching, hash checks or lexical scores.",
+  "skill_workflow_coverage": {},
+  "status": "passed",
+  "uncovered": []
+}
