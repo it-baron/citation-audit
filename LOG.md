@@ -490,3 +490,30 @@ hosted_tools/hosted_process/ingestion paths by limits, observability and hosted
 library tests; quote/context protocol tests exercise the shared descriptions
 and real stdio/HTTP flows. Local E2E and deployed OAuth acceptance remain
 separate evidence; this entry does not claim a new deployment.
+
+## Verify and deploy the combined Citation runtime
+
+Source 7fb5e76328a17db6e3e5065a0e67ef0ea3b88d05 passed GitHub CI run
+47221199369, including the unchanged Linux assertion that failed in run
+47219105413. A clean git archive produced the Linux amd64 delivery image;
+its compressed archive SHA256 is
+b791d56b2423f26e53e1deb92dc91ca86a3f5beb409254c4bd0304800b7414da.
+
+The nonroot, read-only, network-disabled 512 MiB/0.75 CPU probe passed all
+11 worker-limit, diagnostic and metadata tests in 2.453 seconds, including
+128 MiB worker allocation denial. The extra PDF probe initially used the
+128 MiB /tmp filesystem and correctly hit the 1152 MiB upload disk reserve.
+That failure is preserved. Changing only the probe storage to an explicit
+/data mount passed PDF import, passage retrieval, original-source SHA256 and
+exact assessed-metadata checks. Both probes reported OOMKilled=false; owned
+containers and the first probe's linked anonymous volume were removed.
+
+After the platform owner deployed that archive, actual reviewer OAuth
+acceptance passed all 16 checks in 9.914 seconds: all eight declared tools,
+literal/altered quotation handling, source hash/page/range, invalid credentials
+and inputs, valid foreign-account isolation and subsequent-request recovery.
+The deployed tools/list equals the frozen assessed metadata exactly. This is
+protocol/entrypoint evidence, not an assistant behavior or scientific judgment.
+The initial unexplained upload failure remains recorded as unresolved cause.
+Sanitized Linux and final live receipts are appended under
+docs/e2e-receipts/2026-12-03-runtime-v2; earlier receipts remain unchanged.

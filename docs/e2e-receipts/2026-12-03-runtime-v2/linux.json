@@ -1,0 +1,48 @@
+{
+  "source_commit": "7fb5e76328a17db6e3e5065a0e67ef0ea3b88d05",
+  "image": "citation-audit:7fb5e76",
+  "image_id": "sha256:c739d4a02e24015d2e9ff3d05778eb40de7ef3c2505c95110356f77c4df11090",
+  "archive_sha256": "b791d56b2423f26e53e1deb92dc91ca86a3f5beb409254c4bd0304800b7414da",
+  "ci": {
+    "url": "https://github.com/it-baron/citation-audit/actions/runs/47221199369",
+    "status": "success"
+  },
+  "local_affected": {
+    "tests": 63,
+    "seconds": 23.029,
+    "status": "pass"
+  },
+  "linux": {
+    "tests": 11,
+    "seconds": 2.453,
+    "status": "pass",
+    "memory_mib": 512,
+    "cpus": 0.75,
+    "user": "10001:10001",
+    "read_only": true,
+    "network": "none",
+    "worker_memory_mib": 128,
+    "oom_killed": false
+  },
+  "linux_pdf_probe_v1": {
+    "status": "rejected",
+    "diagnostic_class": "ValueError",
+    "phase": "tool_execution",
+    "reason": "Probe library was placed on the 128 MiB /tmp tmpfs, below the 1152 MiB upload reserve."
+  },
+  "linux_pdf_probe_v2": {
+    "status": "pass",
+    "change": "Probe library uses an explicit /data mount; runtime and original PDF bytes unchanged.",
+    "checks": [
+      "PDF import",
+      "indexed passages",
+      "preserved source SHA256",
+      "exact final tools metadata"
+    ]
+  },
+  "cleanup": {
+    "owned_containers_removed": true,
+    "owned_anonymous_volume_removed": true
+  },
+  "initial_live_upload_cause": "still unknown; these checks do not claim its resolution"
+}
