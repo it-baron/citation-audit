@@ -7,9 +7,21 @@ import sqlite3
 import sys
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 from xml.etree.ElementTree import ParseError
 
+from citation_audit.connection import (
+    ConnectionReady,
+    SetupRequired,
+    configure_connection,
+    connection_status,
+    default_connection_path,
+    resolve_connection,
+)
 from citation_audit.reference_audit import audit_references
+
+if TYPE_CHECKING:
+    from citation_audit.api import ResearchAPI
 
 PROTOCOL = "2025-11-25"
 SUPPORTED = (PROTOCOL, "2025-06-18")
@@ -182,6 +194,34 @@ TOOLS = (
 )
 
 
+SETUP_TOOLS = (
+    tool(
+        "get_library_connection",
+        "Read the active local library connection or actionable setup_required status. Does not initialize a library, scan folders or import sources.",
+        {},
+    ),
+    tool(
+        "configure_library",
+        "Select an explicit local library folder and save the connection on this computer. Use create only after the user chooses a new library; connect validates an existing library without changing its databases. An optional policy selects a legacy registry directory. A successful selection applies immediately; a failed change preserves the previous connection. Ask for the folder and create/connect choice when not supplied.",
+        {
+            "mode": {**TEXT, "enum": ["create", "connect"]},
+            "library_path": {
+                **TEXT,
+                "minLength": 1,
+                "description": "Explicit absolute local library folder selected by the user.",
+            },
+            "policy_path": {
+                **TEXT,
+                "minLength": 1,
+                "description": "Optional absolute local audit policy selecting registry_data.",
+            },
+        },
+        ("mode", "library_path"),
+        write=True,
+    ),
+)
+
+
 def validate_arguments(schema: dict, raw: object) -> dict:
     if not isinstance(raw, dict):
         raise ValueError("Tool arguments must be an object")
@@ -193,7 +233,11 @@ def validate_arguments(schema: dict, raw: object) -> dict:
     for key, value in raw.items():
         field = properties[key]
         if field["type"] == "string":
-            if not isinstance(value, str) or len(value) > field.get("maxLength", 10000):
+            if (
+                not isinstance(value, str)
+                or len(value) > field.get("maxLength", 10000)
+                or ("enum" in field and value not in field["enum"])
+            ):
                 raise ValueError("Invalid string argument: " + key)
         elif field["type"] == "integer":
             if (
@@ -206,16 +250,56 @@ def validate_arguments(schema: dict, raw: object) -> dict:
 
 
 class Server:
-    def __init__(self, root: Path, data_dir: Path | None = None):
-        self.root = root.resolve()
+    def __init__(
+        self,
+        root: Path | None,
+        data_dir: Path | None = None,
+        *,
+        connection_config: Path | None = None,
+    ):
+        if root is not None and connection_config is not None:
+            raise ValueError("Explicit root cannot be combined with configured mode")
+        self.root = root.resolve() if root is not None else None
         self.data_dir = (
-            data_dir.resolve() if data_dir is not None else self.root / "data"
+            data_dir.resolve()
+            if data_dir is not None
+            else (self.root / "data" if self.root is not None else None)
+        )
+        self.connection_config = (
+            (connection_config or default_connection_path()) if root is None else None
         )
         self.initialized = False
         self.ready = False
-        self._api = None
+        self._api: ResearchAPI | None = None
+        self._connection: ConnectionReady | SetupRequired | None = None
+        self.tools: tuple[dict, ...] = TOOLS
+        if self.connection_config is not None:
+            self.tools += SETUP_TOOLS
+            self._refresh_connection()
+
+    def _activate_connection(self, selection: ConnectionReady | SetupRequired) -> None:
+        if isinstance(selection, ConnectionReady):
+            root, data = (
+                selection.connection.library_root,
+                selection.connection.data_dir,
+            )
+            if (self.root, self.data_dir) != (root, data):
+                self._api = None
+            self.root, self.data_dir = root, data
+            self._connection = selection
+
+    def _refresh_connection(self) -> None:
+        assert self.connection_config is not None
+        selection = resolve_connection(self.connection_config)
+        if isinstance(selection, SetupRequired):
+            self.root, self.data_dir, self._api = None, None, None
+            self._connection = selection
+        else:
+            self._activate_connection(selection)
 
     def api(self):
+        if self.root is None:
+            raise ValueError("Library setup required; use configure_library first")
         if self._api is None:
             from citation_audit.api import ResearchAPI
             from citation_audit.store import Store
@@ -224,6 +308,27 @@ class Server:
         return self._api
 
     def call(self, name: str, arguments: dict) -> dict:
+        if self.connection_config is not None:
+            self._refresh_connection()
+            assert self._connection is not None
+            if name == "get_library_connection":
+                return dict(connection_status(self._connection))
+            if name == "configure_library":
+                selection = configure_connection(
+                    arguments["mode"],
+                    Path(arguments["library_path"]),
+                    self.connection_config,
+                    (
+                        Path(arguments["policy_path"])
+                        if "policy_path" in arguments
+                        else None
+                    ),
+                )
+                self._activate_connection(selection)
+                return dict(connection_status(selection))
+            if self.root is None:
+                return dict(connection_status(self._connection))
+        assert self.root is not None
         if name == "audit_references":
             return audit_references(
                 self.root, arguments["document_path"], data_dir=self.data_dir
@@ -278,6 +383,7 @@ class Server:
         if "id" not in message:
             logging.debug("Ignored client notification %s", method)
             return None
+        assert isinstance(identifier, (int, str))
         if method == "ping":
             return result(identifier, {})
         if method == "initialize":
@@ -304,8 +410,13 @@ class Server:
                 {
                     "protocolVersion": version,
                     "capabilities": {"tools": {"listChanged": False}},
-                    "serverInfo": {"name": "citation-audit", "version": "0.1.0"},
-                    "instructions": "After finding a passage, use get_quote_context to read its source context, provenance and current hash validation. Follow next_steps to inspect methods, results and limitations before judging claim support. Use verify_quote for literal wording and preserve exact_quote. Resolve source ambiguity and distinguish machine extraction from verified transcription. Mechanical matches are not semantic proof.",
+                    "serverInfo": {"name": "citation-audit", "version": "0.2.0"},
+                    "instructions": (
+                        "Use get_library_connection first; when setup_required, ask for create/connect and an explicit folder, then use configure_library. "
+                        if self.connection_config is not None
+                        else ""
+                    )
+                    + "After finding a passage, use get_quote_context to read its source context, provenance and current hash validation. Follow next_steps to inspect methods, results and limitations before judging claim support. Use verify_quote for literal wording and preserve exact_quote. Resolve source ambiguity and distinguish machine extraction from verified transcription. Mechanical matches are not semantic proof.",
                 },
             )
         if not self.ready:
@@ -319,11 +430,11 @@ class Server:
                 return error(
                     identifier, -32602, "This tool list has no continuation cursor"
                 )
-            return result(identifier, {"tools": list(TOOLS)})
+            return result(identifier, {"tools": list(self.tools)})
         if method != "tools/call":
             return error(identifier, -32601, "Method not found")
         definition = next(
-            (entry for entry in TOOLS if entry["name"] == params.get("name")), None
+            (entry for entry in self.tools if entry["name"] == params.get("name")), None
         )
         if definition is None:
             return error(identifier, -32602, "Unknown tool")
@@ -331,6 +442,13 @@ class Server:
             arguments = validate_arguments(
                 definition["inputSchema"], params.get("arguments", {})
             )
+            # Existing library tools report empty values as tool errors.
+            if definition["name"] == "configure_library" and any(
+                not arguments[key]
+                for key in ("library_path", "policy_path")
+                if key in arguments
+            ):
+                raise ValueError("Library and policy paths cannot be empty")
         except ValueError as exc:
             return error(identifier, -32602, str(exc))
         try:
@@ -345,7 +463,8 @@ class Server:
                         }
                     ],
                     "structuredContent": payload,
-                    "isError": False,
+                    "isError": payload.get("status") == "setup_required"
+                    and definition["name"] != "get_library_connection",
                 },
             )
         except (
@@ -378,22 +497,40 @@ def error(identifier: int | str | None, code: int, message: str) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--root", type=Path)
+    parser.add_argument(
+        "--configured",
+        action="store_true",
+        help="Use saved library connection and expose setup tools",
+    )
+    parser.add_argument(
+        "--connection-config",
+        type=Path,
+        help="Explicit connection file for configured mode",
+    )
     parser.add_argument(
         "--policy",
         type=Path,
         help="Optional policy selecting the library registry directory",
     )
     args = parser.parse_args()
+    if args.configured and (args.root is not None or args.policy is not None):
+        parser.error("--configured cannot be combined with --root or --policy")
+    if args.connection_config is not None and not args.configured:
+        parser.error("--connection-config requires --configured")
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
+    root = args.root or ROOT
     data_dir = None
     if args.policy is not None:
         from citation_audit.policy import read_policy
 
-        data_dir = (
-            args.root.expanduser().resolve() / read_policy(args.policy).registry_data
-        )
-    server = Server(args.root, data_dir)
+        data_dir = root.expanduser().resolve() / read_policy(args.policy).registry_data
+    server = (
+        Server(None, connection_config=args.connection_config)
+        if args.configured
+        else Server(root, data_dir)
+    )
+    response: dict | None = None
     for line in sys.stdin.buffer:
         try:
             if len(line) > 1024 * 1024:

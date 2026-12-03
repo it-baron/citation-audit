@@ -11,7 +11,9 @@ from pathlib import Path
 
 
 def make_parser() -> argparse.ArgumentParser:
+    from .github_cli import add_github_commands
     from .graph_cli import add_graph_commands
+    from .setup_cli import add_setup_commands
 
     parser = argparse.ArgumentParser(prog="citation-audit", description=__doc__)
     subcommands = parser.add_subparsers(dest="command", required=True)
@@ -42,6 +44,8 @@ def make_parser() -> argparse.ArgumentParser:
         "--output", type=Path, help="New JSON context file; otherwise stdout"
     )
     add_graph_commands(subcommands)
+    add_setup_commands(subcommands)
+    add_github_commands(subcommands)
     return parser
 
 
@@ -63,6 +67,14 @@ def run_command(args: argparse.Namespace) -> int:
     from .library import initialize_library
     from .store import Store
 
+    if args.command == "github":
+        from .github_cli import run_github
+
+        return run_github(args)
+    if args.command == "setup":
+        from .setup_cli import run_setup
+
+        return run_setup(args)
     if args.command == "graph":
         from .graph_cli import run_graph
 

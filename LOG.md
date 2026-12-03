@@ -17,3 +17,21 @@ Final context/graph candidate checks: 125 Python tests, 7 JavaScript tests, Ruff
 ### Changes
 
 Added a GitHub-rendered README report example and the original JSON/HTML outputs from the released CLI's synthetic bad-document demo. The actual run reports 4 paragraphs, 1 quotation mismatch and exit code 1; its closest quote alternative scores 0.920528 despite an inserted negation. The excerpt distinguishes the quote score from the whole-paragraph score and preserves machine-extraction and semantic-review limits. Verified artifact bytes, displayed values, relative links and absence of private data. No runtime code, action metadata or release tag changed.
+
+## 0.2.0
+
+### Changes
+
+Added explicit connect/create/status library setup shared by the CLI and configured MCP server. Existing libraries are validated without extraction or source changes. The MCP server starts without a library, exposes setup tools, and reads connection changes on the next request without restarting.
+
+Added a common GitHub setup command for users and plugin agents. It checks a private GitHub destination, exports registered sources with consistent SQLite backups when necessary, prepares Git LFS and an observe-mode audit workflow, and returns exact Git commands without changing the index or pushing data. Successful external transfers switch the local connection to the repository copy. Generated manifest history records subsequent library additions; custom artifacts remain protected.
+
+Added shared Claude Code and Codex plugin bundles with library setup, GitHub setup and source-grounded review skills. The bundled MCP configuration pins a public runtime commit. Installation contains no library data and does not upload documents. Git marketplace distribution and official directory review are separate publication states.
+
+### Fixes
+
+Preserved the established MCP tool-error response for empty quotation text while rejecting empty setup paths before filesystem access. The original quotation assertion was retained and a configured-mode regression was added after reproducing the failure.
+
+### Verification
+
+The first release-wide run executed 165 Python tests: 164 passed and the quotation error-contract regression failed. After the fix, all 32 affected quotation, context and MCP tests passed. The 15 GitHub setup integration tests exercise real Git/LFS and mock only GitHub service responses; five independently reproduced setup defects were fixed and rechecked. Seven JavaScript tests, configured Ruff and strict mypy scopes passed. Native Claude and Codex plugin discovery and schema validation passed; official directory submission remains a separate release step.

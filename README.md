@@ -30,6 +30,24 @@ Imports preserve original bytes, deduplicate by SHA-256 and append machine-extra
 
 For an MCP client, configure a stdio server with command `citation-audit-mcp` and arguments `--root`, followed by the library directory. Run `python -m citation_audit.mcp_server --root ./library` without the installed executable if preferred. Existing search, document, bibliography, upload, quotation and reference-audit tools use the same local library.
 
+## Connect a library after plugin installation
+
+The [Claude Code and Codex plugin](plugins/citation-audit/README.md) includes a setup skill. It offers two choices: connect an existing library or create a new empty library in an explicit folder. The folder can be outside a Git repository. Installation includes no research data and does not select the current working directory.
+
+The same setup is available from the CLI:
+
+```sh
+citation-audit setup connect /absolute/existing-library
+citation-audit setup create /absolute/new-library
+citation-audit setup status
+```
+
+Use one of the first two commands, then inspect the status. Connect validates existing registries without changing or re-extracting them. For a custom registry layout, add `--policy /absolute/policy.json`. Create requires a new or empty destination. An ambiguous registry layout or failed connection leaves the previous selection intact.
+
+The selection is saved in `~/.config/citation-audit/connection.json`. Both clients use it when running as the same local user. The plugin launches `citation-audit-mcp --configured`: before setup, its `get_library_connection` and `configure_library` tools remain available and library operations report `setup_required`. A successful selection takes effect in the running MCP server. The existing explicit `--root`/`--policy` launch remains supported.
+
+This local selection does not upload data. A GitHub Actions runner needs its own accessible library, such as a private Git/LFS checkout. Configuring CI and committing or pushing source files are separate, explicit operations.
+
 ## Declare and run an audit
 
 Copy [examples/policy.json](examples/policy.json) and adjust its severities and source mappings:
@@ -86,10 +104,26 @@ The [JSON Schema](schemas/evidence-graph.schema.json) defines the manifest. Run 
 
 ## GitHub Action
 
-Use the action after checking out the repository containing the manuscript and local library. Pin a reviewed release commit for reproducible builds.
+Install [Citation Audit from GitHub Marketplace](https://github.com/marketplace/actions/citation-audit) by adding its `uses` step after checking out the repository containing the manuscript and library. For libraries stored in Git LFS, configure checkout with `lfs: true`. Pin a reviewed release commit for reproducible builds.
+
+After selecting a library with `citation-audit setup`, prepare a private GitHub repository with the same command a plugin agent can run:
+
+```sh
+citation-audit github setup --repository /absolute/research-repo --document docs/proposal.docx
+```
+
+The repository must already exist locally and on GitHub. Install Git LFS and authenticate `gh` first. Repeat `--document` for multiple manuscripts. The command checks the GitHub repository's visibility, prepares a relative-path policy and an observe-mode workflow pinned to the installed release, and configures LFS for the registered SQLite databases and PDF sources. Checkout downloads LFS objects before the audit runs.
+
+If the library is outside the repository, setup creates a portable snapshot under `citation-library` (or `--destination RELDIR`). It copies registered sources and consistent SQLite backups, preserving the original library. On success, the local plugin connection switches to this repository copy, so later imports update the library that CI will use. This is a one-time transfer, with no background synchronization.
+
+Existing conflicting files or custom LFS hooks are reported for resolution. The command leaves the Git index unchanged and prints the exact paths and next Git commands. Review and commit those paths, then push: the LFS pre-push hook uploads tracked objects. Installing a Marketplace plugin or running local setup alone does not upload documents. Keep source access rights and repository visibility appropriate for your library.
+
+After importing more sources into the repository library, run the same setup command again before committing. It extends LFS coverage and records a new library manifest while preserving earlier manifests. Existing policies and workflows are retained; changed audit settings need explicit reconciliation.
+
+For a manually configured workflow, use:
 
 ```yaml
-- uses: it-baron/citation-audit@v0.1.0
+- uses: it-baron/citation-audit@v0.2.0
   with:
     document: manuscript.docx
     library: library
