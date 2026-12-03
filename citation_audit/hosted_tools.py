@@ -1,0 +1,113 @@
+"""Tenant-scoped tools: no local configuration or server-path operations."""
+
+import base64
+import binascii
+from pathlib import Path
+
+from citation_audit.api import ResearchAPI
+from citation_audit.hosted_library import account_library
+from citation_audit.mcp_server import TOOLS as LOCAL_TOOLS
+from citation_audit.mcp_server import Server, tool, validate_arguments
+
+MAX_UPLOAD = 10 * 1024 * 1024
+SAFE_NAMES = frozenset(
+    (
+        "search_quotes",
+        "list_documents",
+        "get_document",
+        "get_quote",
+        "get_quote_context",
+        "verify_quote",
+        "get_bibliography",
+    )
+)
+TOOLS = tuple(t for t in LOCAL_TOOLS if t["name"] in SAFE_NAMES) + (
+    tool(
+        "upload_document",
+        "Import authorized PDF, DOCX, TXT or Markdown bytes into your account library. Maximum 10 MiB. SHA256 duplicates are not extracted again. Returns document ID and extraction status; machine extraction is not verified transcription. Use get_document and verify_quote next.",
+        {
+            "filename": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Basename only, including .pdf, .docx, .txt or .md.",
+            },
+            "content_base64": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4 * ((MAX_UPLOAD + 2) // 3),
+                "description": "Standard base64 of original file bytes.",
+            },
+            **{
+                key: {"type": "string", "maxLength": 2000}
+                for key in ("title", "authors", "year", "doi")
+            },
+        },
+        ("filename", "content_base64"),
+        write=True,
+    ),
+)
+
+
+def check_arguments(name: object, arguments: object) -> dict[str, object]:
+    definition = next((t for t in TOOLS if t["name"] == name), None)
+    if definition is None:
+        raise ValueError("Unknown tool")
+    checked = validate_arguments(definition["inputSchema"], arguments)
+    for key, value in checked.items():
+        minimum = definition["inputSchema"]["properties"][key].get("minLength", 0)
+        if isinstance(value, str) and len(value) < minimum:
+            raise ValueError("Empty required argument")
+    return checked
+
+
+def string_argument(arguments: dict[str, object], name: str) -> str:
+    value = arguments[name]
+    if not isinstance(value, str):
+        raise ValueError("Expected a string argument")
+    return value
+
+
+def execute(
+    storage: Path, account: str, name: str, arguments: dict[str, object]
+) -> dict[str, object]:
+    checked = check_arguments(name, arguments)
+    if name == "upload_document":
+        filename = string_argument(checked, "filename")
+        if (
+            filename in (".", "..")
+            or "/" in filename
+            or "\\" in filename
+            or "\x00" in filename
+        ):
+            raise ValueError("A filename without a directory is required")
+        try:
+            data = base64.b64decode(
+                string_argument(checked, "content_base64"), validate=True
+            )
+        except (ValueError, binascii.Error) as exc:
+            raise ValueError("Invalid base64 document") from exc
+        if not 0 < len(data) <= MAX_UPLOAD:
+            raise ValueError("Document must contain 1 byte to 10 MiB")
+        api = ResearchAPI(account_library(storage, account))
+        return api.upload(
+            filename,
+            data,
+            **{
+                k: string_argument(checked, k)
+                for k in checked
+                if k not in ("filename", "content_base64")
+            },
+        )
+    store = account_library(storage, account)
+    # Explicit root prevents the local server from consulting personal settings.
+    server = Server(store.root)
+    return server.call(name, checked)
+
+
+def source_file(storage: Path, account: str, document_id: str) -> Path:
+    store = account_library(storage, account)
+    path = store.source_file(document_id)
+    if path is None:
+        raise KeyError("Unknown document")
+    return path

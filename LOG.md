@@ -82,3 +82,39 @@ skills and existing public assets; no source functions or tests changed.
 This verifies the package, not an official directory publication or a hosted
 service. Hosted identity and upload contracts remain a separate coordinated
 delivery.
+
+## Hosted account libraries and HTTP MCP (REQ-009)
+
+Added a separate hosted adapter with per-request shared-platform entitlement
+checks, stateless HTTP MCP, shared-schema OpenAPI tool routes and authenticated
+original-source ranges. Eight tools support bounded import, BM25 discovery,
+quotation/context/provenance retrieval and literal verification. No remote
+filesystem-path or personal local-connection operation is exposed. Account
+identities map to isolated hash directories; initialization uses migrations and
+locks, and tenant/registry symlinks are rejected. Local APIs and stdio behavior
+are unchanged. Hosted dependencies are optional; CI installs that extra.
+
+Verification: 29 affected HTTP/storage/local MCP/library tests passed under
+Python 3.12; strict mypy passed all four hosted modules; Ruff and formatting
+passed. The new HTTP tests initially failed because the new adapter did not yet
+exist, then passed without relaxing assertions. A source-only linux/amd64 image
+was built and run as UID10001 with a read-only root, 512MiB memory, 0.75CPU and
+64-PID limit. Actual entrypoint health=200, anonymous MCP=401, Docker healthcheck
+healthy; all nine new HTTP/storage tests also passed inside that image, including
+real PDF extraction, physical page/bbox, source hash, byte ranges, two-account
+isolation, revocation, expired/unpaid access and authorization network failure.
+No live merchant payment, public deployment or private research data was used.
+
+Wingbox: quick mcp/hosted_library/test_api; analyze mcp_server/api/store/app;
+impact hosted_library.py and its tests before this integration's first edit;
+impact queries for new auth/tools/server/tests before creation returned no-match.
+The inherited storage slice had only post-creation impact in the prior session;
+that timing miss is retained, not represented as a pre-creation check. Packaging,
+workflow, requirements, log and Docker/docs are outside the source graph and were
+inspected directly. After a single-thread refresh, impacts show hosted_auth ->
+hosted_server/test_hosted_server; hosted_tools -> hosted_server -> HTTP tests;
+hosted_library -> hosted_tools/test_hosted_library -> server. Those paths are
+covered by the real HTTP and storage tests. create_app usages name the HTTP test.
+Late typing-only refinements preserve these import edges; source was checked
+because that graph snapshot predates those refinements. Runtime source is frozen
+for independent review and coordinated platform deployment.
