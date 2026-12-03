@@ -11,3 +11,9 @@ Release candidate validation: 98 Python tests, 7 JavaScript tests, configured Ru
 Extended the release with source-context retrieval through CLI, HTTP and MCP, and a declarative problem/context/claim evidence graph. Graph validation checks literal evidence, source hashes and pages, while search returns scoped claims and proposed analogy candidates. The graph and LLM review procedure keep scientific assessment separate from lexical matching and structural validity. Context caches invalidate for SQLite WAL changes and still verify source bytes on every request.
 
 Final context/graph candidate checks: 125 Python tests, 7 JavaScript tests, Ruff 0.17.6 and two strict mypy scopes (CLI/library/migrations and context models/schema/retrieval) passed. The second scope follows inherited imports silently; this is not whole-project strict typing. Independent wheel review verified 241 package files, 247 archive entries, every RECORD hash, 14 license notices and no private research content. Wheel SHA256: 9acc06a3eba46931664787c29d6b6f2ea4eb6433127e40b005ce0bce12e59ee1.
+
+## Unreleased
+
+### Changes
+
+Added a GitHub-rendered README report example and the original JSON/HTML outputs from the released CLI's synthetic bad-document demo. The actual run reports 4 paragraphs, 1 quotation mismatch and exit code 1; its closest quote alternative scores 0.920528 despite an inserted negation. The excerpt distinguishes the quote score from the whole-paragraph score and preserves machine-extraction and semantic-review limits. Verified artifact bytes, displayed values, relative links and absence of private data. No runtime code, action metadata or release tag changed.

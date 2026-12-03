@@ -4,6 +4,8 @@ A local quotation library with BM25 search, PDF previews, literal quotation chec
 
 Each paragraph gets a report row with its location, cited sources, matching source passages, page locators, lexical scores, and character differences. Direct quotations have separate exact/formatting/mismatch verdicts. Paraphrases remain subject to semantic review: a similarity score is not a probability that a claim is supported.
 
+[See a sample report](#sample-report-synthetic) with a quotation mismatch, source wording and lexical scores.
+
 ## Install
 
 Python 3.11 or later on Linux or macOS:
@@ -114,6 +116,33 @@ citation-audit check /tmp/citation-demo/bad.docx --library /tmp/citation-library
 ```
 
 The good document contains the synthetic source's words. The bad document inserts a negation and cites the wrong PDF page. The latter must return exit code 1, even if a candidate has a high lexical score. These examples are invented and make no empirical research claims.
+
+## Sample report (synthetic)
+
+This is actual output from the released v0.1.0 CLI running the bad document generated above. The source text, author and DOI are invented demonstration data.
+
+**Result: `fail` (exit code 1).** All 4 paragraphs were reported: 1 reference, 1 direct quotation, 1 error, 0 warnings and 0 review findings.
+
+| Report field | Actual result |
+| --- | --- |
+| Paragraph | 2, `word/document.xml / document/body[1]/p[2]` |
+| Quotation verdict | `no_exact_match` |
+| Error | `direct_quote_mismatch` |
+| Closest quotation alternative | 92.1% lexical similarity (`0.920528`) |
+| Whole-paragraph candidate | 91.5% lexical similarity (`0.914523`) |
+| Candidate source locator | PDF page 1; block 1 |
+| Manuscript citation | `[1, PDF p. 9]` |
+
+The report's character difference deletes ` do not` from the submitted quotation to recover the literal source:
+
+```diff
+- Shared checking routines do not make the evidence available to every participant.
++ Shared checking routines make the evidence available to every participant.
+```
+
+The high lexical score does not make the quotation exact. This run reports the wording mismatch; it does not emit a separate page-mismatch finding because no exact quotation matched. The candidate's PDF page remains available for review. The imported source is labelled machine-extracted (`registry_verified: false`), and semantic support is not assessed.
+
+Read the complete [JSON report](docs/examples/report-v1/bad-report.json), or download the [HTML report](docs/examples/report-v1/bad-report.html) and open it locally. Both files are the unmodified CLI output.
 
 ## Development
 

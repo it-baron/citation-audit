@@ -1,0 +1,199 @@
+{
+  "counts": {
+    "citation_uses": 1,
+    "direct_quotes": 1,
+    "errors": 1,
+    "exact_quotes": 0,
+    "formatting_quotes": 0,
+    "paragraphs": 4,
+    "references": 1,
+    "review": 0,
+    "warnings": 0
+  },
+  "coverage": {
+    "paragraphs_read": 4,
+    "paragraphs_reported": 4,
+    "parts": [
+      "word/document.xml"
+    ],
+    "unsupported": []
+  },
+  "document_name": "bad.docx",
+  "document_sha256": "bd20bdaa570e5496741133bf014baa23e5ca500df97ccc53feb88a813b0836b1",
+  "issues": [
+    {
+      "code": "direct_quote_mismatch",
+      "message": "Quotation does not match the cited indexed source text",
+      "paragraph": 2,
+      "reference": 0,
+      "severity": "error"
+    }
+  ],
+  "limits": [
+    "Lexical similarity is 0.75 ordered word similarity + 0.25 character similarity, not semantic confidence.",
+    "BM25 retrieves candidates; exact matching is against indexed passages individually, not entire source files.",
+    "Paragraph candidates compare at most 12 BM25-retrieved passages per query chunk and source; they are not exhaustive source support checks.",
+    "Direct quotations are detected in paired double/curly/guillemet quotes or declared explicitly in policy.",
+    "Printed page offsets are never inferred; page presence does not establish semantic relevance.",
+    "Paraphrases and uncited prose require human semantic review; a pass is only a mechanical policy result."
+  ],
+  "paragraphs": [
+    {
+      "candidate_budget": 0,
+      "candidate_scope": "not_applicable",
+      "candidates": [],
+      "candidates_examined": 0,
+      "citations": [],
+      "index": 1,
+      "kind": "heading",
+      "location": "document/body[1]/p[1]",
+      "part": "word/document.xml",
+      "query_chunks": 0,
+      "quotations": [],
+      "semantic_support": "not_assessed",
+      "text": "Synthetic audit example"
+    },
+    {
+      "candidate_budget": 12,
+      "candidate_scope": "cited_sources",
+      "candidates": [
+        {
+          "citation": "Example Researcher. A synthetic study of shared checks. 2026. https://doi.org/10.1234/citation-audit-demo",
+          "differences": [
+            {
+              "input": "\"",
+              "operation": "delete",
+              "source": ""
+            },
+            {
+              "input": " do not",
+              "operation": "delete",
+              "source": ""
+            },
+            {
+              "input": "\" .",
+              "operation": "delete",
+              "source": ""
+            }
+          ],
+          "exact_quote": "Shared checking routines make the evidence available to every participant.",
+          "lexical_similarity": 0.914523,
+          "locator": "PDF page 1; block 1",
+          "pdf_page": 1,
+          "quote_id": "upload-quote-672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a-000001",
+          "registry_verified": false,
+          "source_id": "ref-upload-672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a",
+          "source_sha256": "672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a",
+          "url": "https://doi.org/10.1234/citation-audit-demo",
+          "verdict": "lexical_candidate"
+        }
+      ],
+      "candidates_examined": 1,
+      "citations": [
+        {
+          "locator_basis": "explicit_pdf_pages",
+          "marker": "[1, PDF p. 9]",
+          "pdf_pages": [
+            9
+          ],
+          "pinpoint": "PDF p. 9",
+          "reference": 1,
+          "source_ids": [
+            "ref-upload-672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a"
+          ]
+        }
+      ],
+      "index": 2,
+      "kind": "text",
+      "location": "document/body[1]/p[2]",
+      "part": "word/document.xml",
+      "query_chunks": 1,
+      "quotations": [
+        {
+          "alternatives": [
+            {
+              "citation": "Example Researcher. A synthetic study of shared checks. 2026. https://doi.org/10.1234/citation-audit-demo",
+              "differences": [
+                {
+                  "input": " do not",
+                  "operation": "delete",
+                  "source": ""
+                }
+              ],
+              "exact_quote": "Shared checking routines make the evidence available to every participant.",
+              "lexical_similarity": 0.920528,
+              "locator": "PDF page 1; block 1",
+              "pdf_page": 1,
+              "quote_id": "upload-quote-672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a-000001",
+              "registry_verified": false,
+              "source_id": "ref-upload-672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a",
+              "source_sha256": "672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a",
+              "url": "https://doi.org/10.1234/citation-audit-demo",
+              "verdict": "closest_match"
+            }
+          ],
+          "match_count": 0,
+          "matches": [],
+          "matches_truncated": false,
+          "origin": "quoted_span",
+          "references": [
+            1
+          ],
+          "text": "Shared checking routines do not make the evidence available to every participant.",
+          "verdict": "no_exact_match"
+        }
+      ],
+      "semantic_support": "not_assessed",
+      "text": "\"Shared checking routines do not make the evidence available to every participant.\" [1, PDF p. 9]."
+    },
+    {
+      "candidate_budget": 0,
+      "candidate_scope": "not_applicable",
+      "candidates": [],
+      "candidates_examined": 0,
+      "citations": [],
+      "index": 3,
+      "kind": "heading",
+      "location": "document/body[1]/p[3]",
+      "part": "word/document.xml",
+      "query_chunks": 0,
+      "quotations": [],
+      "semantic_support": "not_assessed",
+      "text": "References"
+    },
+    {
+      "candidate_budget": 0,
+      "candidate_scope": "not_applicable",
+      "candidates": [],
+      "candidates_examined": 0,
+      "citations": [],
+      "index": 4,
+      "kind": "bibliography",
+      "location": "document/body[1]/p[4]",
+      "part": "word/document.xml",
+      "query_chunks": 0,
+      "quotations": [],
+      "semantic_support": "not_assessed",
+      "text": "[1] Example Researcher. A synthetic study of shared checks. 2026. https://doi.org/10.1234/citation-audit-demo"
+    }
+  ],
+  "policy_sha256": "c1ccd5430ea622f98eb204ae0547aa4fd3f5813bb838bcca36aad4c3516045ee",
+  "references": [
+    {
+      "method": "canonical_identifier",
+      "number": 1,
+      "source_hashes": [
+        [
+          "ref-upload-672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a",
+          "672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a"
+        ]
+      ],
+      "source_ids": [
+        "ref-upload-672780cd1c05ef80074e14f53c91092a3155f695068dc064a24ed35b4f917b8a"
+      ],
+      "text": "[1] Example Researcher. A synthetic study of shared checks. 2026. https://doi.org/10.1234/citation-audit-demo"
+    }
+  ],
+  "schema_version": 1,
+  "status": "fail"
+}
