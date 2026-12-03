@@ -1,0 +1,56 @@
+name: Test and audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          python -m pip install . ruff==0.17.6 mypy==2.4.1
+      - name: Static checks
+        run: |
+          ruff check citation_audit tests examples
+          mypy --strict --follow-imports=skip citation_audit/cli.py citation_audit/library.py citation_audit/migrations.py
+      - name: Tests
+        run: |
+          python -m unittest discover -s tests -v
+          node --test citation_audit/static/test-quote-copy.mjs citation_audit/static/test-pdf-highlight.mjs
+      - name: Build synthetic library
+        run: |
+          python examples/create_demo.py /tmp/citation-demo
+          citation-audit init /tmp/citation-library
+          citation-audit import /tmp/citation-demo/source.pdf --library /tmp/citation-library --title 'A synthetic study of shared checks' --authors 'Example Researcher' --year 2026 --doi '10.1234/citation-audit-demo'
+      - name: Valid quotation through composite action
+        uses: ./
+        with:
+          document: /tmp/citation-demo/good.docx
+          library: /tmp/citation-library
+          policy: examples/policy.json
+          output: /tmp/citation-demo/good-report.json
+          mode: enforce
+      - name: Invalid quotation must fail
+        run: |
+          set +e
+          citation-audit check /tmp/citation-demo/bad.docx --library /tmp/citation-library --policy examples/policy.json --output /tmp/citation-demo/bad-report.json
+          audit_code=$?
+          set -e
+          test "$audit_code" -eq 1
+      - name: Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: synthetic-audit-reports
+          path: /tmp/citation-demo/*-report.*
+          retention-days: 7

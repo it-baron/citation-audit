@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "registry_data": "data",
+  "citation_style": "numbered",
+  "top_matches": 3,
+  "allow_formatting_matches": true,
+  "rules": {
+    "undefined_reference": "error",
+    "missing_source": "error",
+    "direct_quote_mismatch": "error",
+    "pdf_page_mismatch": "error",
+    "missing_locator": "warning",
+    "uncited_paragraph": "review"
+  },
+  "source_overrides": {},
+  "printed_page_maps": {},
+  "expectations": []
+}

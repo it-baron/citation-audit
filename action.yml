@@ -1,0 +1,54 @@
+name: Citation Audit
+description: Audit DOCX paragraphs against a local quotation library with JSON and HTML evidence
+branding:
+  icon: book-open
+  color: blue
+inputs:
+  document:
+    description: Path to the DOCX manuscript in the checked-out repository
+    required: true
+  library:
+    description: Local library root
+    required: true
+  policy:
+    description: Declarative JSON policy
+    required: true
+  output:
+    description: New JSON report path; an HTML report is written beside it
+    default: citation-report.json
+  mode:
+    description: observe records citation failures; enforce also fails the step
+    default: observe
+outputs:
+  exit-code:
+    description: CLI exit code (0 complete without errors, 1 audit errors, 2 operational error)
+    value: ${{ steps.audit.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+    - id: audit
+      shell: bash
+      env:
+        AUDIT_DOCUMENT: ${{ inputs.document }}
+        AUDIT_LIBRARY: ${{ inputs.library }}
+        AUDIT_POLICY: ${{ inputs.policy }}
+        AUDIT_OUTPUT: ${{ inputs.output }}
+        AUDIT_MODE: ${{ inputs.mode }}
+      run: |
+        case "$AUDIT_MODE" in observe|enforce) ;; *) echo 'Invalid audit mode'; exit 2 ;; esac
+        audit_env="$RUNNER_TEMP/citation-audit-$GITHUB_ACTION"
+        python -m venv "$audit_env"
+        "$audit_env/bin/python" -m pip install --quiet "$GITHUB_ACTION_PATH"
+        set +e
+        "$audit_env/bin/citation-audit" check "$AUDIT_DOCUMENT" --library "$AUDIT_LIBRARY" --policy "$AUDIT_POLICY" --output "$AUDIT_OUTPUT"
+        audit_code=$?
+        set -e
+        echo "exit-code=$audit_code" >> "$GITHUB_OUTPUT"
+        if [ "$audit_code" -eq 1 ] && [ "$AUDIT_MODE" = observe ]; then
+          echo 'Citation discrepancies recorded; observation mode does not block delivery.'
+          exit 0
+        fi
+        exit "$audit_code"
