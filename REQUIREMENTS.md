@@ -7,3 +7,5 @@
 - REQ-005: Validate and search a declarative problem/context/claim/evidence graph using active literal source provenance; retain proposed/reviewed assessments explicitly, suggest cross-context analogies from declared metadata, and never turn lexical scores or validation into semantic approval.
 - REQ-006: Explicit onboarding connects an existing library read-only or creates an empty one outside any Git requirement; validated local configuration persists atomically, ambiguity is actionable, and failed setup preserves the previous connection.
 - REQ-007: One explicit command prepares the connected library for a verified private GitHub repository, portable registered-file snapshots, Git LFS and an immutable observe-mode Action; preserve external sources, existing conflicts and the Git index, then switch the active connection only after successful preparation.
+
+- REQ-008: A separate CLI-only catalog plugin provides explicit local onboarding, document audit and source-context workflows without MCP configuration, preserving the full local MCP plugin.

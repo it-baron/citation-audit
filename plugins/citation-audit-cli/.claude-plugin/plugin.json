@@ -1,0 +1,24 @@
+{
+  "name": "citation-audit-cli",
+  "displayName": "Citation Audit CLI",
+  "version": "0.1.0",
+  "description": "Audit local documents and retrieve source context using the Citation Audit CLI.",
+  "author": {
+    "name": "it-baron",
+    "url": "https://github.com/it-baron"
+  },
+  "homepage": "https://github.com/it-baron/citation-audit",
+  "repository": "https://github.com/it-baron/citation-audit",
+  "license": "MIT",
+  "keywords": [
+    "citations",
+    "research",
+    "source-context",
+    "local-library"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/it-baron/citation-audit/tree/main/plugins/citation-audit-cli",
+  "supportUrl": "https://github.com/it-baron/citation-audit/issues",
+  "privacyPolicyUrl": "https://github.com/it-baron/citation-audit/blob/main/plugins/citation-audit-cli/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/it-baron/citation-audit/blob/main/LICENSE"
+}

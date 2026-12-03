@@ -45,3 +45,40 @@ Final [public CI](https://github.com/it-baron/citation-audit/actions/runs/471467
 Shortened the Codex directory description to "Verify quotes against sources" (29 characters) and advanced both plugin manifests to 0.2.1. The Python package and GitHub Action remain 0.2.0; the MCP runtime remains pinned to 1b2053211f1f94ffeb6713dcd1c11cae6f844026.
 
 Verified the shared plugin and MCP schemas, strict native Claude validation with no warnings, and native Codex discovery of 0.2.1. This metadata correction does not establish approval or publication in either official directory.
+
+## CLI plugin 0.1.0
+
+### Changes
+
+Added the separate `citation-audit-cli` catalog package (REQ-008), with explicit
+CLI library setup, document/context review and private GitHub setup skills. Both
+marketplace manifests retain the full MCP package and add the CLI alternative.
+The new package contains no MCP declarations and pins the same public runtime
+as the existing package. Core code and local MCP/onboarding remain unchanged.
+
+### Verification
+
+Native Claude plugin and marketplace validation, all three skill validators and
+the published plugin JSON schema passed. The pinned uvx runtime completed an
+isolated synthetic setup/create/status, PDF import, positive audit (exit 0),
+negative audit (exit 1) and context flow with exact text and current source hash.
+No personal configuration or research library was used. Seven affected CLI tests
+passed with the declared dependencies under Python 3.12. The initial system
+Python run had three failures because pypdfium2 was not installed; no assertion
+or source change was made to hide that environment failure.
+
+Wingbox queries: `quick research`, `quick mcp`, `quick cli`, `quick library`,
+`analyze citation_audit/mcp_server`, `analyze citation_audit/app`,
+`analyze citation_audit/ingestion`, `analyze citation_audit/store`,
+`analyze citation_audit/graph_cli`, `analyze citation_audit/setup_cli`,
+`analyze tests/test_cli`, `flow citation_audit/api upload`, and
+`impact citation_audit/cli.py 2 --json`. The CLI has no graph-listed dependents;
+its real subprocess tests cover the entrypoint. Pre-edit impact queries for
+both marketplace manifests, REQUIREMENTS.md and LOG.md returned not-source;
+their dependents are not represented in the graph, so direct JSON/document
+inspection and native validators were used. New package files are metadata,
+skills and existing public assets; no source functions or tests changed.
+
+This verifies the package, not an official directory publication or a hosted
+service. Hosted identity and upload contracts remain a separate coordinated
+delivery.

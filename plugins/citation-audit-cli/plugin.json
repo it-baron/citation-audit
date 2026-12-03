@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "citation-audit-cli",
+  "version": "0.1.0",
+  "description": "Audit local documents and retrieve source context using the Citation Audit CLI.",
+  "author": {
+    "name": "it-baron",
+    "url": "https://github.com/it-baron"
+  },
+  "homepage": "https://github.com/it-baron/citation-audit",
+  "repository": "https://github.com/it-baron/citation-audit",
+  "license": "MIT",
+  "keywords": [
+    "citations",
+    "research",
+    "source-context",
+    "local-library"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/citation-cli-setup/SKILL.md",
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Citation Audit CLI",
+        "shortDescription": "Verify quotes against sources",
+        "longDescription": "Run local document citation audits, retrieve quotation context and prepare private GitHub checks using a pinned command-line runtime. Requires local execution and uvx. No MCP server or library is bundled; installation does not upload documents.",
+        "developerName": "it-baron",
+        "category": "Productivity",
+        "brandColor": "#087F8C",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "websiteURL": "https://github.com/it-baron/citation-audit",
+        "supportURL": "https://github.com/it-baron/citation-audit/issues",
+        "privacyPolicyURL": "https://github.com/it-baron/citation-audit/blob/main/plugins/citation-audit-cli/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/it-baron/citation-audit/blob/main/LICENSE",
+        "defaultPrompt": [
+          "Connect my local citation library.",
+          "Audit citations in this DOCX manuscript.",
+          "Read the source context for this quotation ID."
+        ]
+      }
+    }
+  }
+}

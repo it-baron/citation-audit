@@ -10,6 +10,11 @@
       "name": "citation-audit",
       "source": "./plugins/citation-audit",
       "description": "Search local sources and review quotations, provenance and claim support."
+    },
+    {
+      "name": "citation-audit-cli",
+      "source": "./plugins/citation-audit-cli",
+      "description": "Audit local documents and retrieve source context using the Citation Audit CLI."
     }
   ]
 }
