@@ -251,3 +251,19 @@ Separately, the live OpenAI portal rejected replacing the old full plugin's MCP
 server with this hosted server: it requires a new plugin when servers change.
 That was a server-identity restriction, not an observed API-key setup result.
 The old draft is preserved and the portal owner is preparing a new submission.
+
+## Give the hosted OpenAI package a separate identity
+
+The OpenAI global upload flow also matched the original citation-audit package
+name and rejected replacing its local MCP server. The portable hosted package
+and its compatibility manifest now use citation-audit-hosted 0.3.1, with display
+name Citation Audit. The MCP endpoint, server name and explicit API-key auth
+declaration are unchanged. The Claude-only 0.3.1 source tree and previous ZIPs
+remain byte-for-byte unchanged. No runtime source was changed.
+
+The portable plugin manifest passed schema validation, and native strict Claude
+validation of its compatibility manifest passed. Byte checks confirmed unchanged
+MCP configuration, skills, Claude-only source and prior delivery archives. Wingbox
+impact classified the four changed files as non-source before editing. The new
+package identity still needs live OpenAI upload validation; no publication is
+claimed by this packaging correction.

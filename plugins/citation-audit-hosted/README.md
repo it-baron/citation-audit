@@ -41,8 +41,10 @@ the relevant context and limitations separately.
 
 This delivery is separate from the existing local MCP and CLI-only plugin
 folders. They remain available through their existing catalog entries. The
-hosted bundle retains the `citation-audit` identity for remote catalog submission;
-it is not added as a duplicate name to the local repository marketplace.
+hosted OpenAI bundle uses the distinct `citation-audit-hosted` package identity
+with the display name Citation Audit. The portal requires a new plugin when its
+MCP server changes, so the existing local `citation-audit` submission is preserved.
+The separate Claude delivery remains in `plugins/citation-audit-claude-hosted`.
 
 See [Privacy](PRIVACY.md). Source code is distributed under [MIT](LICENSE).
 Report software issues at the [public issue tracker](https://github.com/it-baron/citation-audit/issues),
