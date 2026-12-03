@@ -366,3 +366,18 @@ the original failed harness was retained. No default user connection changed.
 Wingbox source queries checked the real CLI/setup/GitHub command contracts;
 pre-edit impact identified these package/document paths as non-source or new.
 Catalog validation, approval and publication remain portal-owned checks.
+
+## Correct directory starter prompts and capabilities
+
+The OpenAI portal rejected package 0.3.4 because it contained four starter
+prompts. Package 0.3.5 retains three prompts covering local CLI audits and hosted
+source review, each within the official 128-character limit. It declares five
+actual capability labels in extensions.com.openai.interface.capabilities, using
+the documented array-of-strings format. OAuth transports, plugin identity, all
+eight review cases and the walkthrough are unchanged.
+
+Wingbox impact preceded these non-source manifest/log edits. Portable schema,
+explicit prompt/capability bounds and unchanged review/auth assertions passed;
+native strict Claude compatibility passed. The pinned CLI source is unchanged
+from the previously exercised runtime, so the existing seven-test and real CLI
+flow evidence remains applicable. The portal must rescan the corrected ZIP.

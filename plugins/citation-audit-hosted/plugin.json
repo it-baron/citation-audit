@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "citation-audit-hosted",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Audit local documents with the CLI or verify quotations through a hosted source library.",
   "author": {
     "name": "Aileron Technologies",
@@ -33,10 +33,16 @@
         "privacyPolicyURL": "https://github.com/it-baron/citation-audit/blob/main/plugins/citation-audit-hosted/PRIVACY.md",
         "termsOfServiceURL": "https://platform.aileron-tech.com/terms",
         "defaultPrompt": [
-          "Show the documents in my hosted citation library.",
-          "Check this quotation and its page against the cited source.",
-          "Assess whether the cited evidence supports this paragraph.",
-          "Audit my local DOCX with the CLI and save new JSON and HTML reports."
+          "Audit my local DOCX with the CLI and save new JSON and HTML reports.",
+          "Show my hosted library documents and find the source passage I need.",
+          "Check this quotation and page against its source and assess the surrounding evidence."
+        ],
+        "capabilities": [
+          "Audit local DOCX manuscripts",
+          "Search hosted source passages",
+          "Verify quotation wording and page locators",
+          "Read source context and bibliography",
+          "Prepare private GitHub citation checks"
         ]
       },
       "review": {
@@ -97,7 +103,7 @@
         "demo_recording_url": "https://platform.aileron-tech.com/review/20261203/citation-audit-walkthrough.mp4"
       },
       "publication": {
-        "release_notes": "Combine local CLI setup, document audits, source context and private GitHub preparation with the existing hosted OAuth MCP. Include five positive and three negative review scenarios with a public synthetic PDF. Hosted server identity and OAuth client are unchanged."
+        "release_notes": "Retain local CLI skills and hosted OAuth MCP, declare the supported capabilities, and reduce starter prompts to the directory limit of three. Existing OAuth configuration, synthetic review cases and walkthrough are unchanged."
       }
     }
   }

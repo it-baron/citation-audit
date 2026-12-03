@@ -1,6 +1,6 @@
 {
   "name": "citation-audit-hosted",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Audit local documents with the CLI or verify quotations through a hosted source library.",
   "author": {
     "name": "Aileron Technologies",
