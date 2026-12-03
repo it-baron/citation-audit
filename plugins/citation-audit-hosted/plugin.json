@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "citation-audit-hosted",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Search hosted sources and check quotations, pages and scientific claim support.",
   "author": {
     "name": "Aileron Technologies",
@@ -31,6 +31,7 @@
         "websiteURL": "https://platform.aileron-tech.com",
         "supportURL": "https://github.com/it-baron/citation-audit/issues",
         "privacyPolicyURL": "https://github.com/it-baron/citation-audit/blob/main/plugins/citation-audit-hosted/PRIVACY.md",
+        "termsOfServiceURL": "https://platform.aileron-tech.com/terms",
         "defaultPrompt": [
           "Show the documents in my hosted citation library.",
           "Check this quotation and its page against the cited source.",

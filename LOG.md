@@ -267,3 +267,22 @@ MCP configuration, skills, Claude-only source and prior delivery archives. Wingb
 impact classified the four changed files as non-source before editing. The new
 package identity still needs live OpenAI upload validation; no publication is
 claimed by this packaging correction.
+
+## Supply hosted listing terms metadata
+
+The new hosted OpenAI entry accepted the separate package identity but reported
+"Terms of service URL is required." Hosted package 0.3.2 now declares
+extensions.com.openai.interface.termsOfServiceURL using the public platform terms
+page, plus termsOfServiceUrl in its Claude compatibility manifest. The separate
+Claude-only 0.3.1 submission tree remains unchanged.
+
+The terms page returned HTTP 200; portable manifest schema and native strict
+Claude directory validation passed with no errors, warnings or directory
+findings. Byte checks confirmed unchanged MCP auth, the separate Claude-only
+tree and all prior ZIPs. Wingbox impact classified the three changed files as
+non-source before editing. No runtime source or skills changed.
+
+The portal owner independently observed that OpenAI's API-key connection screen
+fails with "Unsupported dashboard auth type: API_KEY". This metadata correction
+does not resolve that portal limitation; the explicit API-key declaration is
+preserved, and no public-directory publication is claimed.

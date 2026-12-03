@@ -1,6 +1,6 @@
 {
   "name": "citation-audit-hosted",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Search hosted sources and check quotations, pages and scientific claim support.",
   "author": {
     "name": "Aileron Technologies",
@@ -20,6 +20,7 @@
   "documentationUrl": "https://github.com/it-baron/citation-audit/tree/main/plugins/citation-audit-hosted",
   "supportUrl": "https://github.com/it-baron/citation-audit/issues",
   "privacyPolicyUrl": "https://github.com/it-baron/citation-audit/blob/main/plugins/citation-audit-hosted/PRIVACY.md",
+  "termsOfServiceUrl": "https://platform.aileron-tech.com/terms",
   "mcpServers": "./mcp.claude.json",
   "userConfig": {
     "api_key": {
