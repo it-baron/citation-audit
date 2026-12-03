@@ -1,5 +1,6 @@
 """Platform entitlement boundary; credentials are never cached or persisted."""
 
+import ipaddress
 import json
 import logging
 import re
@@ -29,6 +30,14 @@ def parse_entitlement(raw: object, now: datetime) -> Authorized | Denied:
         return Denied(503, "entitlement_unavailable")
     if raw.get("service") != "citation-audit" or raw.get("entitlement") != "unlimited":
         return Denied(503, "entitlement_unavailable")
+    if "grantType" in raw:
+        if (
+            raw["grantType"] != "administrator"
+            or "subscriptionStatus" in raw
+            or "validUntil" in raw
+        ):
+            return Denied(503, "entitlement_unavailable")
+        return Authorized(account)
     if raw.get("subscriptionStatus") != "active":
         return Denied(403, "subscription_required")
     until = raw.get("validUntil")
@@ -53,6 +62,18 @@ def parse_expiry(value: str) -> datetime | None:
 
 def valid_key(value: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_-]{8,512}", value))
+
+
+def parse_client_ip(value: str) -> str | None:
+    if "%" in value:
+        return None
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        return None
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+        return str(address.ipv4_mapped)
+    return str(address)
 
 
 class PlatformAuthorizer:
@@ -92,35 +113,43 @@ class PlatformAuthorizer:
         self.endpoint = endpoint
         self.client = client
 
-    async def authorize(self, key: str) -> Authorized | Denied:
+    async def authorize(self, key: str, client_ip: str) -> Authorized | Denied:
         if not valid_key(key):
             return Denied(401, "invalid_api_key")
+        parsed_ip = parse_client_ip(client_ip)
+        if parsed_ip is None:
+            return Denied(400, "invalid_client_ip")
         try:
             async with self.client.post(
                 self.endpoint,
                 headers={
                     "X-Api-Key": key,
                     "X-Aileron-Service-Token": self.internal_token,
+                    "X-Aileron-Original-Client-IP": parsed_ip,
                 },
                 json={"service": "citation-audit"},
                 allow_redirects=False,
                 timeout=ClientTimeout(total=5),
             ) as response:
-                if response.status in (401, 403):
-                    return Denied(
-                        response.status,
-                        "invalid_api_key"
-                        if response.status == 401
-                        else "subscription_required",
-                    )
-                if response.status != 200:
+                if response.status == 401:
+                    return Denied(401, "invalid_api_key")
+                if response.status not in (200, 403):
                     return Denied(503, "entitlement_unavailable")
                 payload = bytearray()
                 async for chunk in response.content.iter_chunked(4096):
                     payload.extend(chunk)
                     if len(payload) > 16384:
                         return Denied(503, "entitlement_unavailable")
-                return parse_entitlement(json.loads(payload), datetime.now(UTC))
+                raw = json.loads(payload)
+                if response.status == 403:
+                    reason = raw.get("error") if isinstance(raw, dict) else None
+                    return Denied(
+                        403,
+                        reason
+                        if reason in ("subscription_required", "ip_not_allowed")
+                        else "access_denied",
+                    )
+                return parse_entitlement(raw, datetime.now(UTC))
         except (ClientError, TimeoutError, ValueError, UnicodeDecodeError) as exc:
             logging.warning("Entitlement service unavailable (%s)", type(exc).__name__)
             return Denied(503, "entitlement_unavailable")

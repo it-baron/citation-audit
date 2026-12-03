@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import hmac
 import json
 import logging
 import os
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from aiohttp import ClientSession, web
 
-from citation_audit.hosted_auth import Denied, PlatformAuthorizer
+from citation_audit.hosted_auth import Denied, PlatformAuthorizer, parse_client_ip
 from citation_audit.hosted_process import run_operation
 from citation_audit.hosted_tools import (
     MAX_UPLOAD,
@@ -83,8 +84,13 @@ def create_app(
     storage: Path,
     authorizer: PlatformAuthorizer,
     *,
+    ingress_secret: str,
     allowed_origins: tuple[str, ...] = (),
 ) -> web.Application:
+    if not 32 <= len(ingress_secret) <= 512 or not all(
+        33 <= ord(c) <= 126 for c in ingress_secret
+    ):
+        raise ValueError("A configured ingress secret is required")
     busy = asyncio.Lock()
 
     @web.middleware
@@ -110,9 +116,23 @@ def create_app(
             else:
                 await busy.acquire()
                 admitted = True
+                ingress = request.headers.getall("X-Aileron-Ingress", [])
+                if (
+                    len(ingress) != 1
+                    or not ingress[0].isascii()
+                    or not hmac.compare_digest(ingress[0], ingress_secret)
+                ):
+                    raise web.HTTPForbidden(reason="untrusted_ingress")
+                addresses = request.headers.getall("X-Aileron-Client-IP", [])
+                client_ip = (
+                    parse_client_ip(addresses[0]) if len(addresses) == 1 else None
+                )
+                if client_ip is None:
+                    raise web.HTTPBadRequest(reason="invalid_client_ip")
                 keys = request.headers.getall("X-Api-Key", [])
                 authorization = await authorizer.authorize(
-                    keys[0] if len(keys) == 1 else ""
+                    keys[0] if len(keys) == 1 else "",
+                    client_ip,
                 )
                 if isinstance(authorization, Denied):
                     response = web.json_response(
@@ -323,7 +343,11 @@ def main() -> None:
             client,
             internal_token=os.environ.get("PLATFORM_INTERNAL_TOKEN", ""),
         )
-        app = create_app(args.storage, auth)
+        app = create_app(
+            args.storage,
+            auth,
+            ingress_secret=os.environ.get("CITATION_INGRESS_SECRET", ""),
+        )
 
         async def cleanup(app: web.Application) -> None:
             await client.close()

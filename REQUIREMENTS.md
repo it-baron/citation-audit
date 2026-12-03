@@ -10,3 +10,4 @@
 
 - REQ-008: A separate CLI-only catalog plugin provides explicit local onboarding, document audit and source-context workflows without MCP configuration, preserving the full local MCP plugin.
 - REQ-009: Hosted account libraries isolate uploaded documents and their source context by authenticated platform account, without using local personal connection settings. The hosted MCP and OpenAPI surface validates the shared platform entitlement on every request, imports bounded document bytes, and protects metadata, quote context and source-file access; local CLI and stdio behavior remain intact.
+- REQ-010: Hosted access accepts a distinct platform administrator grant without inventing a paid subscription, preserves account isolation, and forwards a validated original client IP only from authenticated ingress for central per-key IP restrictions.

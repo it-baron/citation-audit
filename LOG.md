@@ -163,3 +163,38 @@ extraction adapter; run_operation is exercised through real HTTP tests. The
 third-party aiohttp parser source (outside this graph) was checked to confirm
 that max_headers is enforced as a count. Production exposure remains held for
 independent reassessment and the platform owner's coordinated rollout.
+
+## Accept administrator grants and trusted client IPs (REQ-010)
+
+Hosted authorization now accepts the separate platform administrator grant
+without inventing a paid subscription or expiry. Paid responses retain their
+existing contract; mixed and unknown grant variants fail closed. Both variants
+remain tied to the returned account, with no cross-account library access.
+
+Protected ingress requires the gateway secret and one canonical client IP.
+Only that validated value is forwarded as the original client IP in the fixed,
+service-authenticated entitlement callback. Public original-IP headers are
+ignored. IP denials remain explicit, and the ingress secret never reaches the
+platform or document workers. The deployment guide records the agreed headers
+and required CITATION_INGRESS_SECRET setting. No 2FA enrollment is performed.
+
+Verification: the administrator assertion first failed with
+Denied(403, subscription_required). After implementation, ten local HTTP tests
+passed; the final Linux image passed all 17 hosted HTTP, library and resource
+tests under UID10001, read-only root, 512MiB/no-swap, 0.75CPU and 64 PIDs.
+These include administrator isolation/revocation, mixed grants, forged/missing
+ingress, duplicate/malformed IPs, IPv4-mapped normalization, central IP denial,
+real PDF extraction and the previous pre-body/resource regressions. The test
+container exited zero with OOMKilled=false. The actual entrypoint returned
+health=200, untrusted ingress=403 and missing user key=401 behind trusted ingress.
+Strict mypy 2.4.1 passed both changed source modules; Ruff 0.17.6 and diff checks
+passed. Synthetic credentials and documents only; live deployment is coordinated
+with the platform owner and is not implied by these local checks.
+
+Wingbox impact preceded all edits: hosted_auth names hosted_server and its HTTP
+tests; hosted_server names the same HTTP tests. The test file has no dependents.
+Requirements, log and deployment documentation were reported as non-source.
+A coordinated single-thread refresh and diff_functions identify parse_entitlement,
+parse_client_ip, PlatformAuthorizer, create_app and main. Usages point to direct
+parser tests and HTTP tests through create_app; main is exercised by the actual
+container entrypoint. No unrelated source or research files were changed.

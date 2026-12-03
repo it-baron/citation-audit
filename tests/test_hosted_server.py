@@ -18,16 +18,30 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         self.status = 200
         self.expired = False
         self.bad_payload = False
+        self.administrator = False
+        self.denial = "subscription_required"
         self.seen = []
+        self.seen_ips = []
 
         async def entitlement(request):
             self.assertEqual(request.headers.get("X-Aileron-Service-Token"), "s" * 32)
+            self.assertIsNone(request.headers.get("X-Aileron-Ingress"))
+            self.seen_ips.append(request.headers.get("X-Aileron-Original-Client-IP"))
             self.seen.append((request.headers.get("X-Api-Key"), await request.json()))
             if self.status != 200:
-                return web.json_response({"error": "denied"}, status=self.status)
+                return web.json_response({"error": self.denial}, status=self.status)
             key = request.headers.get("X-Api-Key")
             if key not in ("dwg_account_a", "dwg_account_b"):
                 return web.json_response({"error": "invalid_api_key"}, status=401)
+            if self.administrator:
+                return web.json_response(
+                    {
+                        "accountId": key,
+                        "service": "citation-audit",
+                        "entitlement": "unlimited",
+                        "grantType": "administrator",
+                    }
+                )
             return web.json_response(
                 {
                     "accountId": key,
@@ -43,14 +57,26 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         auth_app = web.Application()
         auth_app.router.add_post("/check", entitlement)
         self.auth_runner, self.auth_url = await self.start(auth_app)
-        self.client = ClientSession()
+        self.client = ClientSession(
+            headers={
+                "X-Aileron-Ingress": "i" * 32,
+                "X-Aileron-Client-IP": "198.51.100.10",
+            }
+        )
+        self.auth_client = ClientSession()
         auth = PlatformAuthorizer(
             self.auth_url + "/check",
-            self.client,
+            self.auth_client,
             internal_token="s" * 32,
             allow_loopback=True,
         )
-        self.runner, self.url = await self.start(create_app(Path(self.tmp.name), auth))
+        self.runner, self.url = await self.start(
+            create_app(
+                Path(self.tmp.name),
+                auth,
+                ingress_secret="i" * 32,
+            )
+        )
 
     async def start(self, app):
         runner = web.AppRunner(app)
@@ -65,6 +91,7 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         await self.runner.cleanup()
         await self.auth_runner.cleanup()
         await self.client.close()
+        await self.auth_client.close()
         self.tmp.cleanup()
 
     async def rpc(self, method, params=None, key="dwg_account_a"):
@@ -135,6 +162,131 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(
             all(body == {"service": "citation-audit"} for _, body in self.seen)
         )
+
+    async def test_administrator_grant_preserves_tenant_isolation_and_revocation(self):
+        # REQ-010: Administrator access bypasses billing only, never account ownership.
+        self.administrator = True
+        _, uploaded = await self.call(
+            "upload_document",
+            {
+                "filename": "admin.txt",
+                "content_base64": base64.b64encode(b"Admin tenant source.").decode(),
+            },
+        )
+        document = uploaded["result"]["structuredContent"]["document_id"]
+        _, other = await self.call("get_document", {"id": document}, "dwg_account_b")
+        self.assertTrue(other["result"]["isError"])
+        self.status = 401
+        self.assertEqual((await self.call("list_documents"))[0], 401)
+
+    async def test_ingress_authentication_and_original_ip_forwarding(self):
+        # REQ-010: Forged origin context never reaches the provider; IP denial stays explicit.
+        async with ClientSession() as direct:
+            for headers, expected in [
+                (
+                    {
+                        "X-Api-Key": "dwg_account_a",
+                        "X-Aileron-Client-IP": "198.51.100.10",
+                    },
+                    403,
+                ),
+                ({"X-Api-Key": "dwg_account_a", "X-Aileron-Ingress": "i" * 32}, 400),
+                (
+                    {
+                        "X-Api-Key": "dwg_account_a",
+                        "X-Aileron-Ingress": "wrong",
+                        "X-Aileron-Client-IP": "198.51.100.10",
+                    },
+                    403,
+                ),
+            ]:
+                async with direct.post(
+                    self.url + "/api/tools/list_documents", headers=headers, json={}
+                ) as response:
+                    self.assertEqual(response.status, expected)
+        self.assertEqual(self.seen, [])
+        for value in (
+            "198.51.100.10, 203.0.113.1",
+            "127.0.0.1:8000",
+            "fe80::1%eth0",
+            "not-an-ip",
+        ):
+            async with self.client.post(
+                self.url + "/api/tools/list_documents",
+                headers={"X-Api-Key": "dwg_account_a", "X-Aileron-Client-IP": value},
+                json={},
+            ) as response:
+                self.assertEqual(response.status, 400)
+        async with self.client.post(
+            self.url + "/api/tools/list_documents",
+            headers=[
+                ("X-Api-Key", "dwg_account_a"),
+                ("X-Aileron-Client-IP", "198.51.100.10"),
+                ("X-Aileron-Client-IP", "203.0.113.1"),
+            ],
+            json={},
+        ) as response:
+            self.assertEqual(response.status, 400)
+        self.assertEqual(self.seen, [])
+        async with self.client.post(
+            self.url + "/api/tools/list_documents",
+            headers={
+                "X-Api-Key": "dwg_account_a",
+                "X-Aileron-Client-IP": "::ffff:198.51.100.10",
+                "X-Aileron-Original-Client-IP": "203.0.113.1",
+            },
+            json={},
+        ) as response:
+            self.assertEqual(response.status, 200)
+        self.assertEqual(self.seen_ips, ["198.51.100.10"])
+        self.status, self.denial = 403, "ip_not_allowed"
+        code, result = await self.call("list_documents")
+        self.assertEqual((code, result), (403, {"error": "ip_not_allowed"}))
+
+    def test_entitlement_variants_reject_mixed_unknown_and_expired_grants(self):
+        # REQ-010: Administrator and paid variants cannot be mixed or inferred.
+        from citation_audit.hosted_auth import Authorized, Denied, parse_entitlement
+
+        now = datetime.now(UTC)
+        common = {
+            "accountId": "account-a",
+            "service": "citation-audit",
+            "entitlement": "unlimited",
+        }
+        admin = {**common, "grantType": "administrator"}
+        self.assertIsInstance(parse_entitlement(admin, now), Authorized)
+        for fields in (
+            {"grantType": "administrator", "subscriptionStatus": "active"},
+            {"grantType": "administrator", "validUntil": None},
+            {
+                "grantType": "unknown",
+                "subscriptionStatus": "active",
+                "validUntil": (now + timedelta(days=1)).isoformat(),
+            },
+            {"grantType": None},
+            {"grantType": "administrator", "accountId": ""},
+            {"grantType": "administrator", "service": "cad"},
+            {"subscriptionStatus": "active", "validUntil": now.isoformat()},
+        ):
+            self.assertIsInstance(parse_entitlement({**common, **fields}, now), Denied)
+
+    def test_ip_literals_are_canonical_and_reject_ambiguous_values(self):
+        # REQ-010: Exact allowlists share one representation across IPv4 and IPv6.
+        from citation_audit.hosted_auth import parse_client_ip
+
+        self.assertEqual(parse_client_ip("2001:0DB8:0:0:0:0:0:1"), "2001:db8::1")
+        self.assertEqual(parse_client_ip("::ffff:c633:640a"), "198.51.100.10")
+        for value in (
+            "",
+            "198.51.100.010",
+            "example.test",
+            "198.51.100.10/32",
+            "fe80::1%1",
+            "127.0.0.1:80",
+            " 127.0.0.1",
+            "127.0.0.1,::1",
+        ):
+            self.assertIsNone(parse_client_ip(value))
 
     async def test_auth_failures_are_closed_before_library_access(self):
         # REQ-009: Revocation, expiry, provider failure and malformed DTO deny access.
@@ -304,7 +456,7 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         first_reader, first_writer = await asyncio.open_connection("127.0.0.1", port)
         second_reader, second_writer = await asyncio.open_connection("127.0.0.1", port)
         body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).encode()
-        headers = f"POST /mcp HTTP/1.1\r\nHost: localhost\r\nX-Api-Key: dwg_account_a\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\nContent-Length: {len(body)}\r\n\r\n".encode()
+        headers = f"POST /mcp HTTP/1.1\r\nHost: localhost\r\nX-Api-Key: dwg_account_a\r\nX-Aileron-Ingress: {'i' * 32}\r\nX-Aileron-Client-IP: 198.51.100.10\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\nContent-Length: {len(body)}\r\n\r\n".encode()
         try:
             first_writer.write(headers + body[:1])
             await first_writer.drain()
