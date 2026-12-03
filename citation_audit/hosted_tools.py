@@ -2,10 +2,14 @@
 
 import base64
 import binascii
+import io
+import shutil
+import zipfile
 from pathlib import Path
 
-from citation_audit.api import ResearchAPI
 from citation_audit.hosted_library import account_library
+from citation_audit.hosted_process import ProcessLimits
+from citation_audit.ingestion import index_bytes
 from citation_audit.mcp_server import TOOLS as LOCAL_TOOLS
 from citation_audit.mcp_server import Server, tool, validate_arguments
 
@@ -68,6 +72,24 @@ def string_argument(arguments: dict[str, object], name: str) -> str:
     return value
 
 
+def validate_archive(filename: str, data: bytes) -> None:
+    if Path(filename).suffix.lower() != ".docx":
+        return
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+            if (
+                len(entries) > 4096
+                or sum(e.file_size for e in entries) > 64 * 1024 * 1024
+                or any(
+                    e.file_size > 32 * 1024 * 1024 or e.flag_bits & 1 for e in entries
+                )
+            ):
+                raise ValueError("DOCX expanded size limit exceeded")
+    except zipfile.BadZipFile as exc:
+        raise ValueError("Invalid DOCX archive") from exc
+
+
 def execute(
     storage: Path, account: str, name: str, arguments: dict[str, object]
 ) -> dict[str, object]:
@@ -89,10 +111,15 @@ def execute(
             raise ValueError("Invalid base64 document") from exc
         if not 0 < len(data) <= MAX_UPLOAD:
             raise ValueError("Document must contain 1 byte to 10 MiB")
-        api = ResearchAPI(account_library(storage, account))
-        return api.upload(
+        validate_archive(filename, data)
+        available_root = storage if storage.exists() else storage.parent
+        if shutil.disk_usage(available_root).free < (1024 + 128) * 1024 * 1024:
+            raise ValueError("Insufficient disk reserve for an upload")
+        return index_bytes(
+            account_library(storage, account),
             filename,
             data,
+            limits=ProcessLimits(seconds=180),
             **{
                 k: string_argument(checked, k)
                 for k in checked

@@ -5,26 +5,23 @@ import asyncio
 import json
 import logging
 import os
+import resource
 import sqlite3
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import ParamSpec, TypeVar
 
 from aiohttp import ClientSession, web
 
 from citation_audit.hosted_auth import Denied, PlatformAuthorizer
+from citation_audit.hosted_process import run_operation
 from citation_audit.hosted_tools import (
     MAX_UPLOAD,
     TOOLS,
     check_arguments,
-    execute,
-    source_file,
 )
 from citation_audit.mcp_server import PROTOCOL, SUPPORTED, error, result
 
 ACCOUNT = web.RequestKey[str]("account_id")
-P = ParamSpec("P")
-T = TypeVar("T")
 
 MAX_BODY = 4 * ((MAX_UPLOAD + 2) // 3) + 16384
 
@@ -96,6 +93,7 @@ def create_app(
         handler: Callable[[web.Request], Awaitable[web.StreamResponse]],
     ) -> web.StreamResponse:
         response: web.StreamResponse
+        admitted = False
         try:
             origin = request.headers.getall("Origin", [])
             if origin and (len(origin) != 1 or origin[0] not in allowed_origins):
@@ -106,7 +104,12 @@ def create_app(
                 request.path in ("/health", "/openapi.json") and request.method == "GET"
             ):
                 response = await handler(request)
+            elif busy.locked():
+                response = web.json_response({"error": "server_busy"}, status=503)
+                response.force_close()
             else:
+                await busy.acquire()
+                admitted = True
                 keys = request.headers.getall("X-Api-Key", [])
                 authorization = await authorizer.authorize(
                     keys[0] if len(keys) == 1 else ""
@@ -127,6 +130,9 @@ def create_app(
         except (OSError, sqlite3.Error) as exc:
             logging.error("Hosted storage failure (%s)", type(exc).__name__)
             response = web.json_response({"error": "storage_unavailable"}, status=503)
+        finally:
+            if admitted:
+                busy.release()
         response.headers.update(
             {
                 "Cache-Control": "no-store",
@@ -145,12 +151,6 @@ def create_app(
         async with asyncio.timeout(15):
             return await request.json()
 
-    async def work(function: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
-        if busy.locked():
-            raise web.HTTPServiceUnavailable(reason="server_busy")
-        async with busy:
-            return await asyncio.to_thread(function, *args, **kwargs)
-
     async def health(request: web.Request) -> web.StreamResponse:
         return web.json_response(
             {
@@ -165,9 +165,16 @@ def create_app(
 
     async def files(request: web.Request) -> web.StreamResponse:
         try:
-            path = await work(
-                source_file, storage, request[ACCOUNT], request.match_info["id"]
+            value = await run_operation(
+                storage,
+                request[ACCOUNT],
+                "_source_file",
+                {"id": request.match_info["id"]},
             )
+            source = value.get("path")
+            if not isinstance(source, str):
+                raise ValueError("Invalid source file response")
+            path = Path(source)
         except KeyError:
             raise web.HTTPNotFound() from None
         response = web.FileResponse(path)
@@ -179,7 +186,7 @@ def create_app(
         name = request.match_info["name"]
         arguments = check_arguments(name, await read_json(request))
         try:
-            payload = await work(execute, storage, request[ACCOUNT], name, arguments)
+            payload = await run_operation(storage, request[ACCOUNT], name, arguments)
             return web.json_response(payload)
         except KeyError:
             raise web.HTTPNotFound() from None
@@ -246,8 +253,8 @@ def create_app(
                     error(identifier, -32602, "Invalid tool or arguments")
                 )
             try:
-                content = await work(
-                    execute, storage, request[ACCOUNT], name, arguments
+                content = await run_operation(
+                    storage, request[ACCOUNT], name, arguments
                 )
                 payload = {
                     "content": [{"type": "text", "text": json.dumps(content)}],
@@ -269,7 +276,19 @@ def create_app(
             return web.json_response(error(identifier, -32601, "Method not found"))
         return web.json_response(result(identifier, payload))
 
-    app = web.Application(client_max_size=MAX_BODY, middlewares=[boundary])
+    app = web.Application(
+        client_max_size=MAX_BODY,
+        middlewares=[boundary],
+        handler_args={
+            "auto_decompress": False,
+            "read_bufsize": 8192,
+            "lingering_time": 0,
+            "keepalive_timeout": 5,
+            "max_headers": 64,
+            "max_line_size": 4096,
+            "max_field_size": 4096,
+        },
+    )
     app.router.add_get("/health", health)
     app.router.add_get("/openapi.json", schema)
     app.router.add_route("*", "/mcp", mcp)
@@ -295,10 +314,15 @@ def main() -> None:
         "https://platform.aileron-tech.com/api/entitlements/check",
     )
     os.umask(0o077)
+    resource.setrlimit(resource.RLIMIT_NOFILE, (128, 128))
 
     async def application() -> web.Application:
         client = ClientSession(trust_env=False)
-        auth = PlatformAuthorizer(endpoint, client)
+        auth = PlatformAuthorizer(
+            endpoint,
+            client,
+            internal_token=os.environ.get("PLATFORM_INTERNAL_TOKEN", ""),
+        )
         app = create_app(args.storage, auth)
 
         async def cleanup(app: web.Application) -> None:
@@ -313,6 +337,7 @@ def main() -> None:
         port=args.port,
         access_log=None,
         shutdown_timeout=190,
+        backlog=32,
     )
 
 

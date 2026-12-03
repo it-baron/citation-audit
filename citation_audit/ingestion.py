@@ -12,6 +12,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
+from citation_audit.hosted_process import ProcessLimits, run_bounded
 from citation_audit.migrations import migrate_database
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -27,7 +28,7 @@ def initialize_stage(path: Path) -> None:
     migrate_database(path, "staging")
 
 
-async def extract_document(path: Path) -> object:
+async def extract_document(path: Path, limits: ProcessLimits | None = None) -> object:
     """Extract in an isolated process using the installed package runtime."""
     program = (
         "import asyncio,json,sys; from pathlib import Path; from dataclasses import asdict; "
@@ -35,6 +36,10 @@ async def extract_document(path: Path) -> object:
         "result=asyncio.run(extract(Path(sys.argv[1]))); "
         "json.dump(asdict(result),sys.stdout,ensure_ascii=False)"
     )
+    if limits is not None:
+        return json.loads(
+            await run_bounded(program, (str(path),), b"", limits, own_group=False)
+        )
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         "-c",
@@ -72,6 +77,8 @@ def index_bytes(
     authors: str = "",
     year: str = "",
     doi: str = "",
+    *,
+    limits: ProcessLimits | None = None,
 ) -> dict:
     suffix = Path(filename).suffix.lower()
     if suffix not in SUFFIXES:
@@ -106,7 +113,7 @@ def index_bytes(
         with tempfile.TemporaryDirectory(prefix="citation-upload-") as temporary:
             incoming = Path(temporary) / ("document" + suffix)
             incoming.write_bytes(data)
-            extracted = asyncio.run(extract_document(incoming))
+            extracted = asyncio.run(extract_document(incoming, limits))
         fragments = extracted["fragments"]
         if not fragments or not any(f["text"].strip() for f in fragments):
             raise ValueError(

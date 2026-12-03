@@ -57,7 +57,12 @@ def valid_key(value: str) -> bool:
 
 class PlatformAuthorizer:
     def __init__(
-        self, endpoint: str, client: ClientSession, *, allow_loopback: bool = False
+        self,
+        endpoint: str,
+        client: ClientSession,
+        *,
+        internal_token: str,
+        allow_loopback: bool = False,
     ):
         parsed = urlsplit(endpoint)
         local_test = (
@@ -74,6 +79,16 @@ class PlatformAuthorizer:
             or not parsed.hostname
         ):
             raise ValueError("Entitlement endpoint requires HTTPS without credentials")
+        if (
+            not local_test
+            and endpoint != "https://platform.aileron-tech.com/api/entitlements/check"
+        ):
+            raise ValueError("Unsupported platform entitlement endpoint")
+        if not 32 <= len(internal_token) <= 512 or any(
+            not 33 <= ord(c) <= 126 for c in internal_token
+        ):
+            raise ValueError("A configured internal service token is required")
+        self.internal_token = internal_token
         self.endpoint = endpoint
         self.client = client
 
@@ -83,7 +98,10 @@ class PlatformAuthorizer:
         try:
             async with self.client.post(
                 self.endpoint,
-                headers={"X-Api-Key": key},
+                headers={
+                    "X-Api-Key": key,
+                    "X-Aileron-Service-Token": self.internal_token,
+                },
                 json={"service": "citation-audit"},
                 allow_redirects=False,
                 timeout=ClientTimeout(total=5),

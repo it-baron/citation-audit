@@ -21,6 +21,7 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         self.seen = []
 
         async def entitlement(request):
+            self.assertEqual(request.headers.get("X-Aileron-Service-Token"), "s" * 32)
             self.seen.append((request.headers.get("X-Api-Key"), await request.json()))
             if self.status != 200:
                 return web.json_response({"error": "denied"}, status=self.status)
@@ -44,7 +45,10 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         self.auth_runner, self.auth_url = await self.start(auth_app)
         self.client = ClientSession()
         auth = PlatformAuthorizer(
-            self.auth_url + "/check", self.client, allow_loopback=True
+            self.auth_url + "/check",
+            self.client,
+            internal_token="s" * 32,
+            allow_loopback=True,
         )
         self.runner, self.url = await self.start(create_app(Path(self.tmp.name), auth))
 
@@ -289,3 +293,34 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(r.status, 206)
             self.assertEqual(await r.read(), b"%PDF-")
             self.assertEqual(r.headers["Cache-Control"], "no-store")
+
+    async def test_admission_precedes_partial_body_read(self):
+        # REQ-009: A second partial body is rejected before buffering or auth.
+        import asyncio
+        import json
+        from urllib.parse import urlsplit
+
+        port = urlsplit(self.url).port
+        first_reader, first_writer = await asyncio.open_connection("127.0.0.1", port)
+        second_reader, second_writer = await asyncio.open_connection("127.0.0.1", port)
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).encode()
+        headers = f"POST /mcp HTTP/1.1\r\nHost: localhost\r\nX-Api-Key: dwg_account_a\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\nContent-Length: {len(body)}\r\n\r\n".encode()
+        try:
+            first_writer.write(headers + body[:1])
+            await first_writer.drain()
+            for _ in range(100):
+                if self.seen:
+                    break
+                await asyncio.sleep(0.01)
+            second_writer.write(headers + body[:1])
+            await second_writer.drain()
+            line = await asyncio.wait_for(second_reader.readline(), 1)
+            self.assertIn(b"503", line)
+            first_writer.write(body[1:])
+            await first_writer.drain()
+            self.assertIn(b"200", await asyncio.wait_for(first_reader.readline(), 2))
+        finally:
+            first_writer.close()
+            second_writer.close()
+            await first_writer.wait_closed()
+            await second_writer.wait_closed()

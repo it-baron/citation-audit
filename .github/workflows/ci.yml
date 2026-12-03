@@ -25,7 +25,7 @@ jobs:
           mypy --strict --follow-imports=skip citation_audit/cli.py citation_audit/library.py citation_audit/migrations.py citation_audit/setup_cli.py citation_audit/github_cli.py
           mypy --strict --follow-imports=silent citation_audit/connection_models.py citation_audit/connection.py citation_audit/setup_cli.py
           mypy --strict --follow-imports=silent citation_audit/github_setup_models.py citation_audit/github_setup_repository.py citation_audit/github_setup_snapshot.py citation_audit/github_setup.py citation_audit/github_cli.py
-          mypy --strict --follow-imports=silent citation_audit/hosted_auth.py citation_audit/hosted_library.py citation_audit/hosted_tools.py citation_audit/hosted_server.py
+          mypy --strict --follow-imports=silent citation_audit/hosted_auth.py citation_audit/hosted_library.py citation_audit/hosted_tools.py citation_audit/hosted_server.py citation_audit/hosted_process.py
       - name: Tests
         run: |
           python -m unittest discover -s tests -v

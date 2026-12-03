@@ -118,3 +118,48 @@ covered by the real HTTP and storage tests. create_app usages name the HTTP test
 Late typing-only refinements preserve these import edges; source was checked
 because that graph snapshot predates those refinements. Runtime source is frozen
 for independent review and coordinated platform deployment.
+
+## Bound hosted extraction and admission before deployment (REQ-009)
+
+Independent review found two release blockers in da0dbae: compressed DOCX bytes
+were bounded but expansion/output were not, and a busy worker rejected requests
+only after their complete bodies had been buffered. The original safe reproducer
+and failing partial-body regression were retained; no OOM was triggered.
+
+Request admission now precedes authorization and body reads. Concurrent protected
+requests receive 503 and connection close; parser buffers/header sizes, keepalive,
+production descriptor count and backlog are bounded. Every library operation uses
+an isolated worker with Linux 128MiB address-space and 180-second CPU limits;
+extraction inherits them and has a bounded 4MiB stdout/64KiB stderr stream. Worker
+process groups are reaped on success, failure and timeout. DOCX entry count and
+expanded sizes are checked before reading entries. Uploads require 1GiB disk
+reserve plus 128MiB working headroom. Local ingestion retains its prior behavior
+when its new optional limits parameter is absent.
+
+The approved internal platform token is required at startup and sent only as
+X-Aileron-Service-Token to the fixed entitlement endpoint. It never replaces the
+user key or paid entitlement, is not forwarded from requests, and is omitted from
+worker environments. Deployment documentation and CI type checks were updated.
+
+Verification: 119 graph-affected tests passed locally, plus the later standalone
+three-test resource suite; all 13 hosted/storage/resource tests passed in the
+linux/amd64 image with 512MiB/no-swap, 0.75CPU and a read-only root. Linux memory
+allocation above the worker cap raised MemoryError without an OOM; normal PDF
+extraction/hash/page/bbox/ranges still passed. The reviewer's 566171-byte fixture
+advertising 545259666 expanded bytes was rejected by metadata validation without
+extraction. Actual entrypoint health=200, anonymous MCP=401, container healthy and
+OOMKilled=false. Strict mypy passed five hosted modules; Ruff passed. The test
+container used a larger virtual /tmp capacity solely so the synthetic libraries
+could satisfy the production disk reserve; the memory cgroup remained 512MiB.
+
+Pre-edit Wingbox impacts covered auth/server/tools/ingestion/tests and metadata;
+new hosted_process/test_hosted_limits queries returned no-match before creation.
+After the coordinated single-thread refresh, hosted_process names server/tools/
+ingestion and direct resource tests; ingestion names API, CLI, store, context,
+verification, reference audit and GitHub snapshot consumers. Their affected API,
+CLI, MCP, library, context, verification, document-audit, graph and GitHub tests
+were run (119 tests). run_bounded usages include the direct limit tests and the
+extraction adapter; run_operation is exercised through real HTTP tests. The
+third-party aiohttp parser source (outside this graph) was checked to confirm
+that max_headers is enforced as a count. Production exposure remains held for
+independent reassessment and the platform owner's coordinated rollout.
