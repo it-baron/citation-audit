@@ -30,20 +30,21 @@ jobs:
       - name: Build synthetic library
         run: |
           python examples/create_demo.py /tmp/citation-demo
-          citation-audit init /tmp/citation-library
-          citation-audit import /tmp/citation-demo/source.pdf --library /tmp/citation-library --title 'A synthetic study of shared checks' --authors 'Example Researcher' --year 2026 --doi '10.1234/citation-audit-demo'
+          python examples/create_graph_demo.py --output /tmp/citation-graph
+          citation-audit import /tmp/citation-demo/source.pdf --library /tmp/citation-graph/library --title 'A synthetic study of shared checks' --authors 'Example Researcher' --year 2026 --doi '10.1234/citation-audit-demo'
       - name: Valid quotation through composite action
         uses: ./
         with:
           document: /tmp/citation-demo/good.docx
-          library: /tmp/citation-library
+          library: /tmp/citation-graph/library
           policy: examples/policy.json
+          graph: /tmp/citation-graph/evidence-graph.json
           output: /tmp/citation-demo/good-report.json
           mode: enforce
       - name: Invalid quotation must fail
         run: |
           set +e
-          citation-audit check /tmp/citation-demo/bad.docx --library /tmp/citation-library --policy examples/policy.json --output /tmp/citation-demo/bad-report.json
+          citation-audit check /tmp/citation-demo/bad.docx --library /tmp/citation-graph/library --policy examples/policy.json --output /tmp/citation-demo/bad-report.json
           audit_code=$?
           set -e
           test "$audit_code" -eq 1

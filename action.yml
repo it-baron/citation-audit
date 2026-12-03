@@ -13,6 +13,9 @@ inputs:
   policy:
     description: Declarative JSON policy
     required: true
+  graph:
+    description: Optional evidence graph manifest to validate against the same library
+    default: ''
   output:
     description: New JSON report path; an HTML report is written beside it
     default: citation-report.json
@@ -35,6 +38,7 @@ runs:
         AUDIT_DOCUMENT: ${{ inputs.document }}
         AUDIT_LIBRARY: ${{ inputs.library }}
         AUDIT_POLICY: ${{ inputs.policy }}
+        AUDIT_GRAPH: ${{ inputs.graph }}
         AUDIT_OUTPUT: ${{ inputs.output }}
         AUDIT_MODE: ${{ inputs.mode }}
       run: |
@@ -45,6 +49,11 @@ runs:
         set +e
         "$audit_env/bin/citation-audit" check "$AUDIT_DOCUMENT" --library "$AUDIT_LIBRARY" --policy "$AUDIT_POLICY" --output "$AUDIT_OUTPUT"
         audit_code=$?
+        if [ -n "$AUDIT_GRAPH" ]; then
+          "$audit_env/bin/citation-audit" graph validate "$AUDIT_GRAPH" --library "$AUDIT_LIBRARY" --policy "$AUDIT_POLICY" --output "${AUDIT_OUTPUT%.json}.graph.json"
+          graph_code=$?
+          if [ "$graph_code" -gt "$audit_code" ]; then audit_code=$graph_code; fi
+        fi
         set -e
         echo "exit-code=$audit_code" >> "$GITHUB_OUTPUT"
         if [ "$audit_code" -eq 1 ] && [ "$AUDIT_MODE" = observe ]; then

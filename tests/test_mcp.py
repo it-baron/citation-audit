@@ -206,7 +206,7 @@ class McpTests(unittest.TestCase):
         )
 
     def test_protocol_lifecycle_and_argument_errors(self):
-        # REQ-001: Eight tools retain initialization, schema bounds and read/write hints.
+        # REQ-001: Ten tools retain initialization, schema bounds and read/write hints.
         server = Server(self.root)
         self.assertEqual(
             server.receive({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})[
@@ -233,7 +233,7 @@ class McpTests(unittest.TestCase):
         tools = server.receive({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})[
             "result"
         ]["tools"]
-        self.assertEqual(len(tools), 8)
+        self.assertEqual(len(tools), 10)
         self.assertEqual(sum(not t["annotations"]["readOnlyHint"] for t in tools), 1)
         bad = server.receive(
             {
@@ -246,7 +246,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(bad["error"]["code"], -32602)
 
     def test_real_stdio_initialize_list_call_and_tool_error(self):
-        # REQ-001: Eight tools retain real process and newline JSON-RPC transport.
+        # REQ-001: Ten tools retain real process and newline JSON-RPC transport.
         messages = [
             {
                 "jsonrpc": "2.0",
@@ -295,7 +295,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(process.returncode, 0, process.stderr)
         replies = [json.loads(line) for line in process.stdout.splitlines()]
         self.assertEqual([r["id"] for r in replies], [1, 2, 3, 4])
-        self.assertEqual(len(replies[1]["result"]["tools"]), 8)
+        self.assertEqual(len(replies[1]["result"]["tools"]), 10)
         self.assertEqual(replies[2]["result"]["structuredContent"]["source_uses"], 4)
         self.assertFalse(replies[2]["result"]["isError"])
         self.assertTrue(replies[3]["result"]["isError"])

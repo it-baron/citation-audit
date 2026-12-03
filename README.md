@@ -36,7 +36,7 @@ Copy [examples/policy.json](examples/policy.json) and adjust its severities and 
 citation-audit check manuscript.docx --library ./library --policy policy.json --output reports/run-001.json
 ```
 
-The command writes JSON and an adjacent HTML report. Existing reports are preserved: choose a new output filename for a new run. Console output contains only status, not manuscript or source excerpts.
+The command writes JSON and an adjacent HTML report. Existing reports are preserved: choose a new output filename for a new run. The `check` command's console output contains only status, not manuscript or source excerpts.
 
 Exit codes:
 
@@ -52,6 +52,36 @@ The report includes input and policy hashes, source identity, source-byte checks
 
 Scoring is separated into citation coverage, locator coverage, literal quote outcomes and lexical similarity. Candidate retrieval uses BM25; ordering then uses the existing lexical matcher (75% ordered word-sequence similarity, 25% character similarity). There is no aggregate scientific-correctness score. Matching is against individual indexed passages: a quotation spanning extraction boundaries may need manual review. Unquoted prose is never marked scientifically verified by text overlap alone.
 
+## Context for an LLM
+
+After locating a quotation, retrieve the actual evidence around it:
+
+```sh
+citation-audit context QUOTE_ID --library ./library --surrounding 2 --output evidence/quote-context.json
+```
+
+Without `--output`, the context command prints its JSON packet for a consuming tool. An optional `--policy` selects the same registry directory as the document audit. MCP exposes `get_quote_context(quote_id, surrounding=2)`; HTTP exposes `/api/quotes/{id}/context`.
+
+The packet contains the literal passage, preceding/following passages in source order, bibliography, page locators, source access links, provenance and source-byte checks. Ambiguous or changed sources are explicit outcomes. A surrounding window is not the whole source: use the existing document/search tools for methods, results and qualifications elsewhere in the paper.
+
+Follow [the source-grounded review procedure](docs/llm-review.md) to assess whether the evidence supports an assertion. It distinguishes supported, partly supported, contradicted and insufficient evidence; it does not turn a retrieval score into scientific confidence.
+
+## Problem and context evidence graphs
+
+Declare problems, research contexts, claims and evidence-backed relations in `evidence-graph.json`. Relations are `supports`, `qualifies`, `contradicts` and `analogous_to`. Every relation includes literal indexed evidence, source/version/page identity, a rationale and a proposed/reviewed status. Reviewed status records an assessment; validation checks its structure and provenance, not its scientific truth.
+
+```sh
+citation-audit graph validate evidence-graph.json --library ./library --policy policy.json --output reports/graph-check.json
+citation-audit graph search evidence-graph.json --library ./library --policy policy.json --problem problem-id --query 'shared checking' --output reports/graph-search.json
+citation-audit graph search evidence-graph.json --library ./library --policy policy.json --analogous-to claim-id --output reports/analogies.json
+```
+
+Search scopes results by declared problem and context. Analogy suggestions expose the shared problem/mechanism and differing contexts; they are candidates for the LLM's source-grounded assessment. New manifest versions and reports use new paths so that earlier judgments remain inspectable. The graph does not call an external model or infer semantic approval from tag overlap.
+
+MCP exposes `search_evidence_graph` with a graph path relative to the library, optional problem/context/query filters, and `analogous_to` for candidate discovery.
+
+The [JSON Schema](schemas/evidence-graph.schema.json) defines the manifest. Run `python examples/create_graph_demo.py --output /tmp/citation-graph` to create a self-contained synthetic library, policy and graph, then validate that graph with the CLI. This example contains no real research records.
+
 ## GitHub Action
 
 Use the action after checking out the repository containing the manuscript and local library. Pin a reviewed release commit for reproducible builds.
@@ -62,11 +92,12 @@ Use the action after checking out the repository containing the manuscript and l
     document: manuscript.docx
     library: library
     policy: policy.json
+    graph: evidence-graph.json
     output: reports/citation-audit.json
     mode: observe
 ```
 
-`observe` records citation errors without blocking the job; operational errors still fail. After reviewing findings, select `enforce` to make error-level findings fail the step. The action exposes the CLI's `exit-code` output. Upload `reports/*.json` and `reports/*.html` in an `if: always()` artifact step so that failed audits remain inspectable.
+The optional `graph` input also validates the graph and its quoted evidence in the same job. `observe` records citation/graph errors without blocking the job; operational errors still fail. After reviewing findings, select `enforce` to make error-level findings fail the step. The action exposes the combined exit code. Upload `reports/*.json` and `reports/*.html` in an `if: always()` artifact step so that failed audits remain inspectable.
 
 Reports contain manuscript and source passages. Keep reports and libraries within the appropriate repository's access boundary. The action runs in the caller's job; it does not send documents to the tool's repository or an external model.
 

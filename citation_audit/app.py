@@ -203,6 +203,27 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/documents":
             self.json(api.documents(query))
             return
+        if path == "/api/evidence-graph":
+            allowed = {
+                "graph_path",
+                "problem",
+                "context",
+                "query",
+                "analogous_to",
+                "limit",
+            }
+            if set(params) - allowed or any(
+                len(values) != 1 for values in params.values()
+            ):
+                raise ValueError("Unknown or repeated graph query parameter")
+            raw_limit = params.get("limit", ["20"])[0]
+            if not raw_limit.isascii() or not raw_limit.isdigit():
+                raise ValueError("Limit must be an integer from 1 to 100")
+            arguments = {
+                name: params.get(name, [""])[0] for name in allowed - {"limit"}
+            }
+            self.json(api.search_evidence_graph(**arguments, limit=int(raw_limit)))
+            return
         if path == "/api/bibliography":
             self.json(api.bibliography(query))
             return
@@ -212,6 +233,15 @@ class Handler(BaseHTTPRequestHandler):
                     path.removeprefix("/api/documents/"), query, page, pdf_page
                 )
             )
+            return
+        if path.startswith("/api/quotes/") and path.endswith("/context"):
+            if set(params) - {"surrounding"} or len(params.get("surrounding", [])) > 1:
+                raise ValueError("Only one surrounding parameter is accepted")
+            raw_surrounding = params.get("surrounding", ["2"])[0]
+            if not raw_surrounding.isascii() or not raw_surrounding.isdigit():
+                raise ValueError("Surrounding must be an integer from 0 to 10")
+            identifier = path.removeprefix("/api/quotes/").removesuffix("/context")
+            self.json(api.get_quote_context(identifier, int(raw_surrounding)))
             return
         if path.startswith("/api/quotes/"):
             self.json(api.quote(path.removeprefix("/api/quotes/")))

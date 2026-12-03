@@ -163,8 +163,10 @@ def read_docx(path: Path) -> tuple[str, ...]:
     )
 
 
-def registry_records(root: Path, kind: str) -> tuple[dict, ...]:
-    path = root / "data" / (kind + ".sqlite")
+def registry_records(
+    root: Path, kind: str, data_dir: Path | None = None
+) -> tuple[dict, ...]:
+    path = (data_dir if data_dir is not None else root / "data") / (kind + ".sqlite")
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
         records = tuple(
             json.loads(row[0])
@@ -236,8 +238,8 @@ def metadata_match(reference: Reference, record: dict) -> bool:
     )
 
 
-def quote_counts(root: Path) -> dict[str, int]:
-    paths = (root / "data/quotes.sqlite",)
+def quote_counts(root: Path, data_dir: Path | None = None) -> dict[str, int]:
+    paths = ((data_dir if data_dir is not None else root / "data") / "quotes.sqlite",)
     staging = stage_path(root)
     if staging.exists():
         paths += (staging,)
@@ -281,7 +283,9 @@ def source_version(root: Path, record: dict, counts: dict[str, int]) -> dict:
     }
 
 
-def audit_references(root: Path, document_path: str) -> dict:
+def audit_references(
+    root: Path, document_path: str, data_dir: Path | None = None
+) -> dict:
     root = root.resolve()
     document = (root / document_path).resolve()
     if not document.is_relative_to(root) or not document.is_file():
@@ -289,12 +293,12 @@ def audit_references(root: Path, document_path: str) -> dict:
     paragraphs = read_docx(document)
     references, citations, unrecognized = parse_document(paragraphs)
     registry_refs, registry_pubs = (
-        registry_records(root, "references"),
-        registry_records(root, "publications"),
+        registry_records(root, "references", data_dir),
+        registry_records(root, "publications", data_dir),
     )
     indexed_refs = tuple((row, record_identities(row)) for row in registry_refs)
     indexed_pubs = tuple((row, record_identities(row)) for row in registry_pubs)
-    counts = quote_counts(root)
+    counts = quote_counts(root, data_dir)
     rows = []
     for ref in references:
         matched_refs = tuple(

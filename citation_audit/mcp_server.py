@@ -91,6 +91,26 @@ TOOLS = (
         ("id",),
     ),
     tool(
+        "get_quote_context",
+        "Retrieve a quotation by exact ID with complete literal text, source bibliography, original-file access, current source SHA256 validation and surrounding indexed passages in recorded source order. Resolve ambiguous or unverified provenance before attribution. Use the returned next_steps to read methods, results and limitations, then assess claim support separately. A window is not the whole source and this tool does not judge scientific support.",
+        {
+            "quote_id": {
+                **TEXT,
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "Exact passage ID from search_quotes, get_document or verify_quote.",
+            },
+            "surrounding": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10,
+                "default": 2,
+                "description": "Maximum adjacent indexed passages on each side.",
+            },
+        },
+        ("quote_id",),
+    ),
+    tool(
         "verify_quote",
         "Check supplied quote text against the local quotation corpus. Returns an exact_match, formatting_match, no_exact_match or not_found verdict, literal source wording, source/page locators and differences. When wording differs, alternatives are lexical replacement candidates, not verified claims. Preserve exact_quote when citing, inspect context and registry_verified, and resolve source_selection_required before attribution. No scientific or semantic support is inferred.",
         {
@@ -107,6 +127,25 @@ TOOLS = (
             "limit": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5},
         },
         ("text",),
+    ),
+    tool(
+        "search_evidence_graph",
+        "Validate a library-relative evidence graph's structure and literal source provenance, then retrieve claims by problem/context/query or declared analogy candidates. Every relation retains its declared rationale, evidence and review status. Validation is not a scientific-support judgment and never promotes proposed relations to reviewed.",
+        {
+            "graph_path": {
+                **TEXT,
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "Relative path to a graph JSON file inside the selected library.",
+            },
+            **{
+                name: {**TEXT, "maxLength": 200}
+                for name in ("problem", "context", "analogous_to")
+            },
+            "query": {**TEXT, "maxLength": 5000},
+            "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+        },
+        ("graph_path",),
     ),
     tool(
         "get_bibliography",
@@ -167,8 +206,11 @@ def validate_arguments(schema: dict, raw: object) -> dict:
 
 
 class Server:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, data_dir: Path | None = None):
         self.root = root.resolve()
+        self.data_dir = (
+            data_dir.resolve() if data_dir is not None else self.root / "data"
+        )
         self.initialized = False
         self.ready = False
         self._api = None
@@ -178,12 +220,14 @@ class Server:
             from citation_audit.api import ResearchAPI
             from citation_audit.store import Store
 
-            self._api = ResearchAPI(Store(self.root))
+            self._api = ResearchAPI(Store(self.root, self.data_dir))
         return self._api
 
     def call(self, name: str, arguments: dict) -> dict:
         if name == "audit_references":
-            return audit_references(self.root, arguments["document_path"])
+            return audit_references(
+                self.root, arguments["document_path"], data_dir=self.data_dir
+            )
         api = self.api()
         if name == "search_quotes":
             return api.search(**arguments)
@@ -194,8 +238,12 @@ class Server:
                 arguments["id"],
                 **{key: value for key, value in arguments.items() if key != "id"},
             )
+        if name == "get_quote_context":
+            return api.get_quote_context(**arguments)
         if name == "get_quote":
             return api.quote(arguments["id"])
+        if name == "search_evidence_graph":
+            return api.search_evidence_graph(**arguments)
         if name == "get_bibliography":
             return api.bibliography(**arguments)
         if name == "verify_quote":
@@ -257,7 +305,7 @@ class Server:
                     "protocolVersion": version,
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": "citation-audit", "version": "0.1.0"},
-                    "instructions": "Use verify_quote before quoting: return literal source text and locators, treat alternatives as suggestions, and resolve source ambiguity. Preserve source versions and distinguish verified quotations from machine-extracted passages. Use audit_references for mechanical coverage, never as semantic proof.",
+                    "instructions": "After finding a passage, use get_quote_context to read its source context, provenance and current hash validation. Follow next_steps to inspect methods, results and limitations before judging claim support. Use verify_quote for literal wording and preserve exact_quote. Resolve source ambiguity and distinguish machine extraction from verified transcription. Mechanical matches are not semantic proof.",
                 },
             )
         if not self.ready:
@@ -331,9 +379,21 @@ def error(identifier: int | str | None, code: int, message: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument(
+        "--policy",
+        type=Path,
+        help="Optional policy selecting the library registry directory",
+    )
     args = parser.parse_args()
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
-    server = Server(args.root)
+    data_dir = None
+    if args.policy is not None:
+        from citation_audit.policy import read_policy
+
+        data_dir = (
+            args.root.expanduser().resolve() / read_policy(args.policy).registry_data
+        )
+    server = Server(args.root, data_dir)
     for line in sys.stdin.buffer:
         try:
             if len(line) > 1024 * 1024:

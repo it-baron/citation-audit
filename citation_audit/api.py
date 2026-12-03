@@ -4,6 +4,8 @@ from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import quote
 
+from citation_audit.context_models import QuoteContext
+from citation_audit.context_schema import context_schema
 from citation_audit.ingestion import MAX_UPLOAD_BYTES, index_bytes
 from citation_audit.quote_api_schema import verification_schema
 from citation_audit.store import Record, Store
@@ -87,6 +89,11 @@ class ResearchAPI:
             raise KeyError("Unknown quote")
         return record_json(record)
 
+    def get_quote_context(self, quote_id: str, surrounding: int = 2) -> QuoteContext:
+        from citation_audit.quote_context import get_quote_context
+
+        return get_quote_context(self.store, quote_id, surrounding)
+
     def bibliography(self, query: str = "") -> dict:
         return {
             "publications": [record_json(r) for r in self.store.publications(query)]
@@ -96,6 +103,61 @@ class ResearchAPI:
         from citation_audit.quote_verification import verify_quote
 
         return verify_quote(self.store, text, source, limit)
+
+    def search_evidence_graph(
+        self,
+        graph_path: str,
+        problem: str = "",
+        context: str = "",
+        query: str = "",
+        analogous_to: str = "",
+        limit: int = 20,
+    ) -> dict:
+        from citation_audit.evidence_graph import query_graph
+
+        if (
+            not isinstance(graph_path, str)
+            or not graph_path.strip()
+            or len(graph_path) > 500
+        ):
+            raise ValueError(
+                "Graph path must be a nonblank relative JSON path of at most 500 characters"
+            )
+        for name, value, maximum in (
+            ("problem", problem, 200),
+            ("context", context, 200),
+            ("query", query, 5000),
+            ("analogous_to", analogous_to, 200),
+        ):
+            if not isinstance(value, str) or len(value) > maximum:
+                raise ValueError(
+                    f"{name} must be a string of at most {maximum} characters"
+                )
+        if (
+            isinstance(limit, bool)
+            or not isinstance(limit, int)
+            or not 1 <= limit <= 100
+        ):
+            raise ValueError("Limit must be an integer from 1 to 100")
+        relative = Path(graph_path)
+        resolved = (self.store.root / relative).resolve()
+        if (
+            relative.is_absolute()
+            or not resolved.is_relative_to(self.store.root)
+            or resolved.suffix.lower() != ".json"
+        ):
+            raise ValueError("Graph must be a JSON file within the library")
+        if not resolved.is_file():
+            raise KeyError("Unknown evidence graph")
+        return query_graph(
+            resolved,
+            self.store,
+            problem=problem,
+            context=context,
+            query=query,
+            analogous_to=analogous_to,
+            limit=limit,
+        )
 
     def index_document(
         self,
@@ -360,12 +422,74 @@ def openapi_document() -> dict:
                 ],
             )
         },
+        "/api/quotes/{id}/context": {
+            "get": get(
+                "getQuoteContext",
+                "Retrieve a literal source-bound context window with current source hash validation. Does not infer scientific support or complete source coverage.",
+                context_schema(),
+                [
+                    parameter("id", text, "path"),
+                    parameter(
+                        "surrounding",
+                        {"type": "integer", "minimum": 0, "maximum": 10, "default": 2},
+                    ),
+                ],
+            )
+        },
         "/api/quotes/{id}": {
             "get": get(
                 "getQuote",
                 "Read exact stored text, source version, physical PDF page and optional highlight region.",
                 record_ref,
                 [parameter("id", text, "path")],
+            )
+        },
+        "/api/evidence-graph": {
+            "get": get(
+                "searchEvidenceGraph",
+                "Validate declared evidence-graph structure and literal provenance, then search claims or analogy candidates. Declared semantic reviews are not promoted or established by this check.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "status": {"type": "string", "enum": ["valid", "invalid"]},
+                        "validation": {
+                            "type": "object",
+                            "properties": {
+                                "semantic_support": {
+                                    "const": "not_assessed_by_validator"
+                                }
+                            },
+                        },
+                        "claims": {"type": "array", "items": {"type": "object"}},
+                        "analogy_candidates": {
+                            "type": "array",
+                            "items": {"type": "object"},
+                        },
+                    },
+                },
+                [
+                    {
+                        **parameter(
+                            "graph_path",
+                            {"type": "string", "minLength": 1, "maxLength": 500},
+                        ),
+                        "required": True,
+                    },
+                    *(
+                        parameter(name, {"type": "string", "maxLength": 200})
+                        for name in ("problem", "context", "analogous_to")
+                    ),
+                    parameter("query", {"type": "string", "maxLength": 5000}),
+                    parameter(
+                        "limit",
+                        {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                        },
+                    ),
+                ],
             )
         },
         "/api/bibliography": {

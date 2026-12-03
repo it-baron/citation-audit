@@ -102,6 +102,33 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("check", result.stdout)
 
+    def test_context_returns_literal_source_and_detects_changed_bytes(self):
+        """REQ-004: LLM context is bound to the exact source version."""
+        from citation_audit.store import Store
+
+        self.initialize_demo()
+        store = Store(self.library)
+        source = store.documents()[0]
+        quote = store.search("", source=source.id).records[0]
+        args = ("context", quote.id, "--library", self.library, "--policy", self.policy)
+        first = self.command(*args)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        packet = json.loads(first.stdout)
+        self.assertEqual(packet["status"], "ready")
+        self.assertEqual(packet["selected"]["text"], quote.text)
+        self.assertTrue(packet["source"]["source_hash_matches"])
+        (self.library / source.path).write_bytes(b"changed source bytes")
+        changed = self.command(*args)
+        self.assertEqual(changed.returncode, 1, changed.stderr)
+        self.assertNotEqual(json.loads(changed.stdout)["status"], "ready")
+
+    def test_unknown_context_is_explicit_error(self):
+        """REQ-004: a nonexistent quotation cannot produce invented context."""
+        self.assertEqual(self.command("init", self.library).returncode, 0)
+        result = self.command("context", "missing-quote", "--library", self.library)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
