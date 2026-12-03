@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "citation-audit": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/it-baron/citation-audit.git@1b2053211f1f94ffeb6713dcd1c11cae6f844026",
+        "citation-audit-mcp",
+        "--configured"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "citation-audit",
+  "description": "Local citation-library setup and source-grounded quotation review.",
+  "owner": {
+    "name": "it-baron",
+    "url": "https://github.com/it-baron"
+  },
+  "plugins": [
+    {
+      "name": "citation-audit",
+      "source": "./plugins/citation-audit",
+      "description": "Search local sources and review quotations, provenance and claim support."
+    }
+  ]
+}
