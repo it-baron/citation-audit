@@ -227,3 +227,27 @@ manifests, documentation and skill instructions are non-code. The existing
 validated CAD Claude userConfig contract and official OpenAI plugin/auth docs
 were checked directly as cross-repository/public contracts. Existing catalog
 entries and release tags are unchanged.
+
+## Separate the Claude directory submission tree
+
+The live Claude directory rejected the portable mcp.json in the combined 0.3.0
+bundle because the Community organization cannot submit that additional file
+with OpenAI extensions. Native strict directory validation had passed; it did
+not cover this cloud policy. The directory's documented remedy is a dedicated
+plugin subfolder, so plugins/citation-audit-claude-hosted now contains only the
+Claude 0.3.1 manifest, its declared .mcp.json, skills and supporting public assets.
+Required sensitive userConfig.api_key and authenticated remote HTTP are unchanged.
+The portable OpenAI package, its existing ZIP and previous submissions remain
+preserved. No file was disguised and authentication was not weakened.
+
+Native Claude directory validation with --strict passed with zero directory
+findings, and both skills passed validation. The ten-file tree passed privacy,
+relative-link and required-sensitive-auth checks. The existing OpenAI ZIP hash
+is unchanged. Live cloud validation of the new source folder remains the portal
+owner's next check. Wingbox was queried before creating the non-code tree; no
+runtime changes or repeat runtime tests were needed.
+
+Separately, the live OpenAI portal rejected replacing the old full plugin's MCP
+server with this hosted server: it requires a new plugin when servers change.
+That was a server-identity restriction, not an observed API-key setup result.
+The old draft is preserved and the portal owner is preparing a new submission.
