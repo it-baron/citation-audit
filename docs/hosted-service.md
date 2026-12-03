@@ -6,23 +6,40 @@ fixtures belong in this repository.
 
 ## API contract
 
-Every protected request sends `X-Api-Key`. The adapter calls the configured
-platform entitlement endpoint for service `citation-audit`, with the same header.
+Every protected request sends exactly one `X-Api-Key` or an
+`Authorization: Bearer <token>` header. Duplicate or conflicting credentials
+are rejected before any platform call; malformed Bearer headers never fall back
+to API-key access. Opaque Bearer tokens are bounded to 2048 characters. The adapter
+calls the configured platform entitlement endpoint for service `citation-audit`,
+with only the selected credential header.
 It requires an unlimited entitlement for that service and a nonblank opaque
 account ID. Paid access retains `subscriptionStatus: "active"` and a future
 timezone-qualified `validUntil`. Administrator access instead requires
 `grantType: "administrator"`, with neither subscription field present. Unknown
 or mixed grant variants are rejected. An administrator grant bypasses billing
 only; libraries and source files remain scoped to its platform account.
-Missing/revoked keys return 401, unpaid/expired or IP-restricted access 403,
+Missing/revoked credentials return 401, unpaid/expired or IP-restricted access 403,
 backend failure or invalid success
 payload 503. Redirects are rejected, TLS verification is mandatory in production,
-and the upstream timeout is five seconds. Keys and entitlement responses are
+and the upstream timeout is five seconds. Credentials and entitlement responses are
 neither persisted nor cached. A separate configured `PLATFORM_INTERNAL_TOKEN` is
 sent as `X-Aileron-Service-Token` only to the exact central entitlement endpoint.
 It bypasses the shared public request budget, never key or grant checks;
 client-supplied service-token headers are ignored. Worker environments
 do not inherit this secret. Responses use `Cache-Control: no-store`.
+
+The platform validates opaque OAuth tokens with its authorization server on
+every request, including active status, account identity, exact resource
+`https://citation-audit.aileron-tech.com/mcp` and scope `citation-audit:mcp`.
+The adapter has no direct Hydra connection and does not forward credentials to
+library workers or downstream tools. Invalid/expired/revoked or wrong-audience
+tokens return `401/invalid_token`; insufficient scope returns
+`403/insufficient_scope`. Both responses carry the appropriate Bearer challenge.
+All 401 responses advertise the public protected-resource metadata URL at
+`https://citation-audit.aileron-tech.com/.well-known/oauth-protected-resource/mcp`.
+The gateway owns that public path and its root alias, with authorization server
+`https://platform.aileron-tech.com` and the same resource/scope. Authorization
+server discovery and PKCE client registration belong to the platform.
 
 The private adapter requires one `X-Aileron-Ingress` matching its configured
 ingress secret and one literal IP in `X-Aileron-Client-IP`. The trusted gateway
@@ -32,7 +49,9 @@ invalid addresses return 400 before the entitlement service is contacted.
 IPv6 is canonicalized and IPv4-mapped IPv6 becomes IPv4; lists, ports and scoped
 addresses are rejected. The adapter sends this validated IP as
 `X-Aileron-Original-Client-IP` only in its authenticated platform callback.
-The platform checks the key's allowlist before granting either access variant.
+The platform checks an API key's allowlist before granting either access variant.
+OAuth remains subject to central account and token authorization; it does not
+turn an API key into an unrestricted Bearer token.
 Its explicit `ip_not_allowed` denial remains 403. No client-supplied original-IP
 header is forwarded. Browser playground requests must retain the browser's
 trusted original address through the gateway, rather than substituting the
@@ -46,7 +65,7 @@ exact entitlement route under a valid internal token for `citation-audit`.
 - `POST /api/tools/{name}`: the same tool argument schemas as MCP.
 - `GET /files/{id}`: authenticated original bytes with range support. IDs are
   looked up only in the authenticated account. Unknown/foreign IDs return 404.
-  A browser preview must fetch with the key; there are no public signed URLs.
+  A browser preview must fetch with a credential; there are no public signed URLs.
 - `GET /openapi.json`: public schemas for the HTTP tool and source routes.
 - `GET /health`: public process liveness, not merchant or entitlement readiness.
   An authorization outage leaves liveness healthy and protected requests closed.
@@ -84,7 +103,8 @@ Environment:
 | CITATION_INGRESS_SECRET | Required, same secret as the platform gateway's MCP_INGRESS_SECRET |
 
 Bind only `127.0.0.1:49402` on the host. The platform gateway owns public routing
-and the shared per-IP request budget; forward `X-Api-Key`, `Accept`,
+and the shared per-IP request budget; forward the selected `X-Api-Key` or
+`Authorization` header, `Accept`,
 `MCP-Protocol-Version` and `Range`. Route source/API requests through the same
 gateway budget. CORS is disabled; unsolicited browser Origins return 403.
 The platform playground calls the service from its authenticated server boundary.
@@ -124,7 +144,7 @@ never migrated by the hosted deployment.
 
 ## Verification
 
-`uv run --python 3.12 --extra hosted python -m unittest tests.test_hosted_server tests.test_hosted_library tests.test_hosted_limits`
+`uv run --python 3.12 --extra hosted python -m unittest tests.test_hosted_server tests.test_hosted_oauth tests.test_hosted_library tests.test_hosted_limits`
 
 Real loopback HTTP tests exercise platform authorization, initialize/list/tools,
 text and PDF upload, duplicate handling, quote/context/hash/page/bbox retrieval,
@@ -132,6 +152,8 @@ original/range access, two-account denial, revocation, expired/unpaid access,
 malformed responses, unavailable authorization, Origin/header/schema and size
 checks, separate administrator grants, mixed-grant rejection, ingress spoofing,
 canonical IP forwarding and central IP denial, partial-body admission,
+OAuth credential exclusivity, scope/resource challenges, per-request revocation,
+cross-credential account identity, redirect refusal and token confinement,
 expansion metadata rejection, stdout/stderr
 bounds, timeout cleanup and Linux memory-allocation denial. Synthetic sources only; no live payment is performed by these tests.
 

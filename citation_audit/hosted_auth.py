@@ -22,6 +22,45 @@ class Denied:
     error: str
 
 
+@dataclass(frozen=True)
+class ApiKeyCredential:
+    value: str
+
+
+@dataclass(frozen=True)
+class BearerCredential:
+    value: str
+
+
+def parse_credentials(
+    keys: tuple[str, ...], headers: tuple[str, ...]
+) -> ApiKeyCredential | BearerCredential | Denied:
+    if len(keys) > 1 or len(headers) > 1 or (keys and headers):
+        return Denied(401, "invalid_credentials")
+    if headers:
+        match = re.fullmatch(r"(?i:Bearer) +([A-Za-z0-9._~+/-]+=*)", headers[0])
+        if match is None or len(match[1]) > 2048:
+            return Denied(401, "invalid_token")
+        return BearerCredential(match[1])
+    if len(keys) == 1 and valid_key(keys[0]):
+        return ApiKeyCredential(keys[0])
+    return Denied(401, "invalid_api_key")
+
+
+def authentication_challenge(denied: Denied) -> str:
+    challenge = (
+        'Bearer resource_metadata="https://citation-audit.aileron-tech.com/'
+        '.well-known/oauth-protected-resource/mcp", scope="citation-audit:mcp"'
+    )
+    if denied.status == 401:
+        return challenge + (
+            ', error="invalid_token"' if denied.error == "invalid_token" else ""
+        )
+    if denied.status == 403 and denied.error == "insufficient_scope":
+        return challenge + ', error="insufficient_scope"'
+    return ""
+
+
 def parse_entitlement(raw: object, now: datetime) -> Authorized | Denied:
     if not isinstance(raw, dict):
         return Denied(503, "entitlement_unavailable")
@@ -113,26 +152,35 @@ class PlatformAuthorizer:
         self.endpoint = endpoint
         self.client = client
 
-    async def authorize(self, key: str, client_ip: str) -> Authorized | Denied:
-        if not valid_key(key):
-            return Denied(401, "invalid_api_key")
+    async def authorize(
+        self, credential: ApiKeyCredential | BearerCredential, client_ip: str
+    ) -> Authorized | Denied:
         parsed_ip = parse_client_ip(client_ip)
         if parsed_ip is None:
             return Denied(400, "invalid_client_ip")
+        headers = {
+            "X-Aileron-Service-Token": self.internal_token,
+            "X-Aileron-Original-Client-IP": parsed_ip,
+        }
+        if isinstance(credential, ApiKeyCredential):
+            headers["X-Api-Key"] = credential.value
+        else:
+            headers["Authorization"] = "Bearer " + credential.value
         try:
             async with self.client.post(
                 self.endpoint,
-                headers={
-                    "X-Api-Key": key,
-                    "X-Aileron-Service-Token": self.internal_token,
-                    "X-Aileron-Original-Client-IP": parsed_ip,
-                },
+                headers=headers,
                 json={"service": "citation-audit"},
                 allow_redirects=False,
                 timeout=ClientTimeout(total=5),
             ) as response:
                 if response.status == 401:
-                    return Denied(401, "invalid_api_key")
+                    return Denied(
+                        401,
+                        "invalid_api_key"
+                        if isinstance(credential, ApiKeyCredential)
+                        else "invalid_token",
+                    )
                 if response.status not in (200, 403):
                     return Denied(503, "entitlement_unavailable")
                 payload = bytearray()
@@ -147,6 +195,10 @@ class PlatformAuthorizer:
                         403,
                         reason
                         if reason in ("subscription_required", "ip_not_allowed")
+                        or (
+                            reason == "insufficient_scope"
+                            and isinstance(credential, BearerCredential)
+                        )
                         else "access_denied",
                     )
                 return parse_entitlement(raw, datetime.now(UTC))

@@ -286,3 +286,29 @@ The portal owner independently observed that OpenAI's API-key connection screen
 fails with "Unsupported dashboard auth type: API_KEY". This metadata correction
 does not resolve that portal limitation; the explicit API-key declaration is
 preserved, and no public-directory publication is claimed.
+
+## Accept account-scoped OAuth beside API keys
+
+REQ-011 adds mutually exclusive API-key and Bearer credential variants to the
+hosted boundary. Both use the fixed central entitlement callback on each
+request, with the existing service token and authenticated original client IP.
+OAuth tokens are bounded, never cached and never sent to library workers;
+duplicate/conflicting credentials fail before the platform call. Existing paid
+and administrator DTOs remain unchanged. The gateway owns public OAuth metadata;
+the adapter emits resource/scope challenges and declares both HTTP auth options.
+
+The first real Bearer upload test failed with 401 before implementation. Six new
+loopback HTTP tests plus eleven existing hosted HTTP tests passed. Checks cover
+chosen-header confinement, malformed/oversized/duplicate credentials, account
+isolation across credential types, revocation, provider failure, mixed grants,
+scope versus payment denials, trusted ingress, redirect refusal and 2048-byte
+tokens. Final OAuth rerun also exercises source-file and MCP access. Ruff 0.17.6
+and strict mypy 2.4.1 on the two changed source modules passed. Linux image and
+live platform integration are separate delivery checks.
+
+Wingbox impact preceded all edits: hosted_auth reaches hosted_server and
+existing HTTP tests; hosted_server reaches those tests. The new OAuth test
+imports the real PlatformAuthorizer/create_app and drives HTTP through both.
+Diff-functions/usages show credential parsing and challenge generation wired
+through the boundary; native HTTP tests reach the nested handler at runtime.
+The requirement, service document and log are non-source graph exceptions.

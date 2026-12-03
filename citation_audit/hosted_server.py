@@ -13,7 +13,13 @@ from pathlib import Path
 
 from aiohttp import ClientSession, web
 
-from citation_audit.hosted_auth import Denied, PlatformAuthorizer, parse_client_ip
+from citation_audit.hosted_auth import (
+    Denied,
+    PlatformAuthorizer,
+    authentication_challenge,
+    parse_client_ip,
+    parse_credentials,
+)
 from citation_audit.hosted_process import run_operation
 from citation_audit.hosted_tools import (
     MAX_UPLOAD,
@@ -43,8 +49,8 @@ def openapi() -> dict[str, object]:
                 "responses": {
                     "200": {"description": "Tool result"},
                     "400": {"description": "Invalid arguments"},
-                    "401": {"description": "Invalid API key"},
-                    "403": {"description": "Subscription required"},
+                    "401": {"description": "Missing or invalid credential"},
+                    "403": {"description": "Access or scope required"},
                     "503": {"description": "Unavailable or busy"},
                 },
             }
@@ -70,10 +76,11 @@ def openapi() -> dict[str, object]:
     return {
         "openapi": "3.1.0",
         "info": {"title": "Citation Audit hosted API", "version": "0.2.0"},
-        "security": [{"ApiKey": []}],
+        "security": [{"ApiKey": []}, {"OAuthBearer": []}],
         "components": {
             "securitySchemes": {
-                "ApiKey": {"type": "apiKey", "in": "header", "name": "X-Api-Key"}
+                "ApiKey": {"type": "apiKey", "in": "header", "name": "X-Api-Key"},
+                "OAuthBearer": {"type": "http", "scheme": "bearer"},
             }
         },
         "paths": paths,
@@ -129,15 +136,22 @@ def create_app(
                 )
                 if client_ip is None:
                     raise web.HTTPBadRequest(reason="invalid_client_ip")
-                keys = request.headers.getall("X-Api-Key", [])
-                authorization = await authorizer.authorize(
-                    keys[0] if len(keys) == 1 else "",
-                    client_ip,
+                credential = parse_credentials(
+                    tuple(request.headers.getall("X-Api-Key", [])),
+                    tuple(request.headers.getall("Authorization", [])),
+                )
+                authorization = (
+                    credential
+                    if isinstance(credential, Denied)
+                    else await authorizer.authorize(credential, client_ip)
                 )
                 if isinstance(authorization, Denied):
                     response = web.json_response(
                         {"error": authorization.error}, status=authorization.status
                     )
+                    challenge = authentication_challenge(authorization)
+                    if challenge:
+                        response.headers["WWW-Authenticate"] = challenge
                 else:
                     request[ACCOUNT] = authorization.account_id
                     response = await handler(request)
@@ -252,7 +266,7 @@ def create_app(
                 else PROTOCOL,
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": "citation-audit", "version": "0.2.0"},
-                "instructions": "Upload authorized source bytes. Use verify_quote for literal wording and get_quote_context before assessing scientific support. Machine extraction is not verified transcription. Each request requires your platform API key.",
+                "instructions": "Upload authorized source bytes. Use verify_quote for literal wording and get_quote_context before assessing scientific support. Machine extraction is not verified transcription. Each request requires platform OAuth authorization or your API key.",
             }
         elif method == "ping":
             payload = {}
