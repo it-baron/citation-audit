@@ -139,8 +139,9 @@ async def run_bounded(
 
     async def write_input() -> None:
         assert process.stdin is not None
-        process.stdin.write(incoming)
-        await process.stdin.drain()
+        if incoming:
+            process.stdin.write(incoming)
+            await process.stdin.drain()
         process.stdin.close()
 
     tasks = [

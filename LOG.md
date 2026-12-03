@@ -451,3 +451,14 @@ by library, quotation, document audit, evidence graph and real CLI tests;
 github_setup_snapshot is covered by real Git/LFS setup tests. Existing app and
 example wrappers were not separately exercised in this focused runtime change.
 Linux deployment verification remains a separate delivery step.
+
+## Avoid draining an empty worker input
+
+Linux CI run 47219105413 retained a failure after the cleanup fix: a child
+that exited immediately could close stdin before an unnecessary drain of
+zero input bytes, producing ConnectionResetError. The writer now skips
+write/drain only when there are no bytes and still closes stdin for EOF.
+Errors while writing nonempty input are not suppressed. The original
+parent-envelope assertion remains intact and passed locally with all five
+observability tests in the 63-test combined affected run. Linux verification
+will use the combined runtime and metadata delivery image.
