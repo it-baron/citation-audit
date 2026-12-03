@@ -1,0 +1,2467 @@
+{
+  "belowThreshold": {
+    "skills": [],
+    "tools": []
+  },
+  "evaluator": "local-deterministic",
+  "externalLifecycle": [
+    "No hosted deletion or library export tool."
+  ],
+  "lifecycle": [
+    {
+      "score": 10.0,
+      "stage": "cite",
+      "tools": [
+        "get_bibliography"
+      ],
+      "top3QueryCoverage": 1.0
+    },
+    {
+      "score": 10.0,
+      "stage": "discover",
+      "tools": [
+        "list_documents",
+        "search_quotes"
+      ],
+      "top3QueryCoverage": 1.0
+    },
+    {
+      "score": 10.0,
+      "stage": "ingest",
+      "tools": [
+        "upload_document"
+      ],
+      "top3QueryCoverage": 1.0
+    },
+    {
+      "score": 10.0,
+      "stage": "retrieve",
+      "tools": [
+        "get_document",
+        "get_quote"
+      ],
+      "top3QueryCoverage": 1.0
+    },
+    {
+      "score": 10.0,
+      "stage": "verify",
+      "tools": [
+        "get_quote_context",
+        "verify_quote"
+      ],
+      "top3QueryCoverage": 1.0
+    }
+  ],
+  "limitations": [
+    "This is a local deterministic rubric, not a Glama score or model evaluation.",
+    "BM25 scores are query-local; ranking/reciprocal rank determine retrieval scores.",
+    "Declared intents and lifecycle mappings are reviewed inputs, not inferred semantic truth.",
+    "Text cues and metadata cannot prove runtime behavior, scientific validity, or native plugin execution.",
+    "No commands from plugin ZIPs are executed."
+  ],
+  "measures": {
+    "annotations": 10.0,
+    "count": 10.0,
+    "descriptions": 10.0,
+    "distinct_jobs": 8.75,
+    "lifecycle": 10.0,
+    "naming": 9.375,
+    "parameters": 10.0,
+    "skills": 10.0
+  },
+  "mode": "observe",
+  "namingRules": [
+    {
+      "evidence": "verb=search; requires lowercase verb_noun",
+      "passed": true,
+      "path": "search_quotes",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": true,
+      "path": "search_quotes",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    },
+    {
+      "evidence": "verb=list; requires lowercase verb_noun",
+      "passed": true,
+      "path": "list_documents",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": true,
+      "path": "list_documents",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    },
+    {
+      "evidence": "verb=get; requires lowercase verb_noun",
+      "passed": true,
+      "path": "get_document",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": true,
+      "path": "get_document",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    },
+    {
+      "evidence": "verb=get; requires lowercase verb_noun",
+      "passed": true,
+      "path": "get_quote",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": false,
+      "path": "get_quote",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    },
+    {
+      "evidence": "verb=get; requires lowercase verb_noun",
+      "passed": true,
+      "path": "get_quote_context",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": false,
+      "path": "get_quote_context",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    },
+    {
+      "evidence": "verb=verify; requires lowercase verb_noun",
+      "passed": true,
+      "path": "verify_quote",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": true,
+      "path": "verify_quote",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    },
+    {
+      "evidence": "verb=get; requires lowercase verb_noun",
+      "passed": true,
+      "path": "get_bibliography",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": true,
+      "path": "get_bibliography",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    },
+    {
+      "evidence": "verb=upload; requires lowercase verb_noun",
+      "passed": true,
+      "path": "upload_document",
+      "rule": "verb_noun_name",
+      "weight": 3
+    },
+    {
+      "evidence": "No complete tool name should prefix another tool name",
+      "passed": true,
+      "path": "upload_document",
+      "rule": "unambiguous_prefix",
+      "weight": 1
+    }
+  ],
+  "provenance": {
+    "pluginSha256": "fff5f6989446c544c39bef5e0bac67fd73067a8826cadb898c5cefb963d1ac6f",
+    "policySha256": "0bc653ea336dce6cc230f7499e741b3a4f484c9445aabe16503589b9cbf3e86e",
+    "queriesSha256": "97758eeed688d366a97a4125e12cdf0316421ede6b63f6ba9f2e432f3224ed8a",
+    "rubricCodeSha256": "3b45fbb0c4e98067e859df335c6f6bbfc098324bfa9d3fe343903426d7ad6e16",
+    "rubricPolicySha256": "8a482ea5eb292466950678b3c07628e7002887ef31501cce6b532bcc46261b01",
+    "toolsSha256": "6979fd1d8d3ab8995910f4048c60cec70f0b228e38c762c7e522715798e141d2"
+  },
+  "retrieval": {
+    "columnWeights": [
+      0.0,
+      5.0,
+      2.0,
+      1.0
+    ],
+    "engine": "SQLite FTS5 BM25",
+    "queries": [
+      {
+        "confusions": [
+          "verify_quote",
+          "get_quote"
+        ],
+        "expectedTool": "search_quotes",
+        "id": "search_quotes-positive",
+        "kind": "positive",
+        "query": "Search stored quotations by words and rank matching passages",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -4.48872658495928,
+            "rank": 1,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -1.6979984758300148,
+            "rank": 2,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -0.7947026116516176,
+            "rank": 3,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -0.6132503353126137,
+            "rank": 4,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -2.657542956032137e-06,
+            "rank": 5,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -1.5952074550698913e-06,
+            "rank": 6,
+            "tool": "list_documents"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "verify_quote",
+          "get_quote"
+        ],
+        "expectedTool": "search_quotes",
+        "id": "search_quotes-confusable",
+        "kind": "confusable",
+        "query": "Find candidate excerpts in the library without verifying a supplied exact quotation",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -3.4789943093548046,
+            "rank": 1,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -3.462626257672771,
+            "rank": 2,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -1.3990810060786771,
+            "rank": 3,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -1.3403066661880758,
+            "rank": 4,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -0.7210100389756122,
+            "rank": 5,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -3.893147230109953e-06,
+            "rank": 6,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -2.2367630964994685e-06,
+            "rank": 7,
+            "tool": "get_document"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_document",
+          "search_quotes"
+        ],
+        "expectedTool": "list_documents",
+        "id": "list_documents-positive",
+        "kind": "positive",
+        "query": "Enumerate all indexed document versions in my library",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -4.009411098793054,
+            "rank": 1,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -1.4791182621562537,
+            "rank": 2,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -1.1171986937336555,
+            "rank": 3,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -0.865776007507342,
+            "rank": 4,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -0.5954489807245208,
+            "rank": 5,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -3.60587353700605e-06,
+            "rank": 6,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -2.536362931185628e-06,
+            "rank": 7,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -1.6479325203997434e-06,
+            "rank": 8,
+            "tool": "get_quote"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_bibliography",
+          "upload_document"
+        ],
+        "expectedTool": "list_documents",
+        "id": "list_documents-confusable",
+        "kind": "confusable",
+        "query": "Show document inventory and extraction status rather than publication bibliography",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -4.0916300013542,
+            "rank": 1,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -3.5070324880052595,
+            "rank": 2,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -2.8334527911039884,
+            "rank": 3,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -1.2964239069015582,
+            "rank": 4,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -3.406167828902837e-06,
+            "rank": 5,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -3.333966907770916e-06,
+            "rank": 6,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -2.4717571423660054e-06,
+            "rank": 7,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -9.060845894036398e-07,
+            "rank": 8,
+            "tool": "verify_quote"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_quote_context",
+          "search_quotes"
+        ],
+        "expectedTool": "get_document",
+        "id": "get_document-positive",
+        "kind": "positive",
+        "query": "Read passages of one document in page order",
+        "rank": 2.0,
+        "reciprocalRank": 0.5,
+        "results": [
+          {
+            "bm25QueryLocal": -2.183665086600635,
+            "rank": 1,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -8.658580431881446e-06,
+            "rank": 2,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -7.058012124506896e-06,
+            "rank": 3,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -6.408168434421755e-06,
+            "rank": 4,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -3.6644548287927295e-06,
+            "rank": 5,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -3.473157106988529e-06,
+            "rank": 6,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -3.4308728145340893e-06,
+            "rank": 7,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -2.019595945976314e-06,
+            "rank": 8,
+            "tool": "upload_document"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_quote",
+          "verify_quote"
+        ],
+        "expectedTool": "get_document",
+        "id": "get_document-confusable",
+        "kind": "confusable",
+        "query": "Inspect a document page and its neighboring blocks rather than one quotation record",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -1.8396874810420436,
+            "rank": 1,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -1.3990856927486726,
+            "rank": 2,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -0.5801440116789542,
+            "rank": 3,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -0.5586046864337,
+            "rank": 4,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -4.996916504565726e-06,
+            "rank": 5,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -3.918662164719623e-06,
+            "rank": 6,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -3.8264942253446164e-06,
+            "rank": 7,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -2.019595945976314e-06,
+            "rank": 8,
+            "tool": "upload_document"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_quote_context",
+          "search_quotes"
+        ],
+        "expectedTool": "get_quote",
+        "id": "get_quote-positive",
+        "kind": "positive",
+        "query": "Retrieve the complete stored quotation by its identifier",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -5.9494188959956515,
+            "rank": 1,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -3.2060935281376857,
+            "rank": 2,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -0.558600311598641,
+            "rank": 3,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -2.5272991022229965e-06,
+            "rank": 4,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -1.8494147909967845e-06,
+            "rank": 5,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -1.3070574119187e-06,
+            "rank": 6,
+            "tool": "get_document"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "verify_quote",
+          "search_quotes"
+        ],
+        "expectedTool": "get_quote",
+        "id": "get_quote-confusable",
+        "kind": "confusable",
+        "query": "Read one exact excerpt and page locator without loading neighboring passages",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -3.4599637247750086,
+            "rank": 1,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -2.0384306186640124,
+            "rank": 2,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -1.7395021177891041,
+            "rank": 3,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -1.2489158777728786,
+            "rank": 4,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -5.571587757715883e-06,
+            "rank": 5,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -1.5952074550698913e-06,
+            "rank": 6,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -1.5176257018617809e-06,
+            "rank": 7,
+            "tool": "get_bibliography"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_quote",
+          "get_document"
+        ],
+        "expectedTool": "get_quote_context",
+        "id": "get_quote_context-positive",
+        "kind": "positive",
+        "query": "Retrieve surrounding passages and validate source hash for a quotation",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -4.079165175989978,
+            "rank": 1,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -3.755648388620191,
+            "rank": 2,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -1.2489116840848171,
+            "rank": 3,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -1.1809005966976012,
+            "rank": 4,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -3.5199433412992325e-06,
+            "rank": 5,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -1.796187573387963e-06,
+            "rank": 6,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -1.5952074550698913e-06,
+            "rank": 7,
+            "tool": "list_documents"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_quote",
+          "search_quotes"
+        ],
+        "expectedTool": "get_quote_context",
+        "id": "get_quote_context-confusable",
+        "kind": "confusable",
+        "query": "Read the context around an excerpt before deciding whether it supports a claim",
+        "rank": 3.0,
+        "reciprocalRank": 0.3333333333333333,
+        "results": [
+          {
+            "bm25QueryLocal": -1.399077893928813,
+            "rank": 1,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -1.1808998270652278,
+            "rank": 2,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -0.7586347313943761,
+            "rank": 3,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -0.6859472759030448,
+            "rank": 4,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -0.5801434830460342,
+            "rank": 5,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -2.6141148238374e-06,
+            "rank": 6,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -1.5952074550698913e-06,
+            "rank": 7,
+            "tool": "list_documents"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "search_quotes",
+          "upload_document"
+        ],
+        "expectedTool": "verify_quote",
+        "id": "verify_quote-positive",
+        "kind": "positive",
+        "query": "Compare supplied quote wording with the source and find differences",
+        "rank": 2.0,
+        "reciprocalRank": 0.5,
+        "results": [
+          {
+            "bm25QueryLocal": -2.936064985746782,
+            "rank": 1,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -1.3129097433003674,
+            "rank": 2,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -0.7448593744930991,
+            "rank": 3,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -0.4202174362841061,
+            "rank": 4,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -5.238276307949988e-06,
+            "rank": 5,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -3.897663208039947e-06,
+            "rank": 6,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -1.796187573387963e-06,
+            "rank": 7,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -1.5952074550698913e-06,
+            "rank": 8,
+            "tool": "list_documents"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "search_quotes",
+          "get_quote"
+        ],
+        "expectedTool": "verify_quote",
+        "id": "verify_quote-confusable",
+        "kind": "confusable",
+        "query": "Check whether a quotation is verbatim rather than search only by topic",
+        "rank": 2.0,
+        "reciprocalRank": 0.5,
+        "results": [
+          {
+            "bm25QueryLocal": -1.9890734148285676,
+            "rank": 1,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -1.4241971299131782,
+            "rank": 2,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -1.3990795418613335,
+            "rank": 3,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -1.296425263685857,
+            "rank": 4,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -0.8983816871330828,
+            "rank": 5,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -1.5952074550698913e-06,
+            "rank": 6,
+            "tool": "list_documents"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "upload_document",
+          "list_documents"
+        ],
+        "expectedTool": "get_bibliography",
+        "id": "get_bibliography-positive",
+        "kind": "positive",
+        "query": "List publication authors titles dates and reference links",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -10.568598934874917,
+            "rank": 1,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -2.914959494842179,
+            "rank": 2,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -1.1310818026613367,
+            "rank": 3,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -1.511563367252544e-06,
+            "rank": 4,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -8.59301046995267e-07,
+            "rank": 5,
+            "tool": "search_quotes"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "list_documents",
+          "upload_document"
+        ],
+        "expectedTool": "get_bibliography",
+        "id": "get_bibliography-confusable",
+        "kind": "confusable",
+        "query": "Find a source bibliographic citation by author rather than its indexed passages",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -2.261962278834225,
+            "rank": 1,
+            "tool": "get_bibliography"
+          },
+          {
+            "bm25QueryLocal": -2.0897839169071757,
+            "rank": 2,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -1.64323974422229,
+            "rank": 3,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -1.3990814839653487,
+            "rank": 4,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -5.9818033828375214e-06,
+            "rank": 5,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -5.138109112854667e-06,
+            "rank": 6,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -3.7108980072871556e-06,
+            "rank": 7,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -2.8945969884853853e-06,
+            "rank": 8,
+            "tool": "search_quotes"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "list_documents",
+          "get_quote"
+        ],
+        "expectedTool": "upload_document",
+        "id": "upload_document-positive",
+        "kind": "positive",
+        "query": "Import a PDF manuscript into my account citation library",
+        "rank": 1.0,
+        "reciprocalRank": 1.0,
+        "results": [
+          {
+            "bm25QueryLocal": -3.9745227481085665,
+            "rank": 1,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -3.7694880000003543,
+            "rank": 2,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -1.399077893928813,
+            "rank": 3,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -0.5586001762260365,
+            "rank": 4,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -1.727837271451368e-06,
+            "rank": 5,
+            "tool": "get_document"
+          }
+        ]
+      },
+      {
+        "confusions": [
+          "get_quote",
+          "list_documents"
+        ],
+        "expectedTool": "upload_document",
+        "id": "upload_document-confusable",
+        "kind": "confusable",
+        "query": "Add a new document from file bytes before searching its quotations",
+        "rank": 2.0,
+        "reciprocalRank": 0.5,
+        "results": [
+          {
+            "bm25QueryLocal": -3.7556510228833826,
+            "rank": 1,
+            "tool": "get_quote"
+          },
+          {
+            "bm25QueryLocal": -1.4531180432290571,
+            "rank": 2,
+            "tool": "upload_document"
+          },
+          {
+            "bm25QueryLocal": -7.109077074859405e-06,
+            "rank": 3,
+            "tool": "list_documents"
+          },
+          {
+            "bm25QueryLocal": -4.8230803284871645e-06,
+            "rank": 4,
+            "tool": "search_quotes"
+          },
+          {
+            "bm25QueryLocal": -4.675260275884121e-06,
+            "rank": 5,
+            "tool": "get_quote_context"
+          },
+          {
+            "bm25QueryLocal": -4.339468281030276e-06,
+            "rank": 6,
+            "tool": "verify_quote"
+          },
+          {
+            "bm25QueryLocal": -3.333966907770916e-06,
+            "rank": 7,
+            "tool": "get_document"
+          },
+          {
+            "bm25QueryLocal": -1.9132471126723082e-06,
+            "rank": 8,
+            "tool": "get_bibliography"
+          }
+        ]
+      }
+    ],
+    "queryOperator": "OR after frozen stopword removal",
+    "stopwords": [
+      "a",
+      "an",
+      "and",
+      "are",
+      "as",
+      "at",
+      "be",
+      "before",
+      "by",
+      "can",
+      "do",
+      "does",
+      "for",
+      "from",
+      "how",
+      "i",
+      "in",
+      "into",
+      "is",
+      "it",
+      "me",
+      "my",
+      "of",
+      "on",
+      "or",
+      "please",
+      "should",
+      "that",
+      "the",
+      "their",
+      "this",
+      "to",
+      "use",
+      "using",
+      "want",
+      "what",
+      "when",
+      "where",
+      "which",
+      "who",
+      "with",
+      "would"
+    ],
+    "tieRule": "reciprocal of mean occupied rank for exact-score ties",
+    "tokenizer": "porter unicode61 remove_diacritics 2"
+  },
+  "rubricVersion": "1.0.0",
+  "schemaVersion": 1,
+  "score": 9.6875,
+  "service": "citation-audit",
+  "skills": [
+    {
+      "name": "citation-cli-github",
+      "path": "skills/citation-cli-github/SKILL.md",
+      "rules": [
+        {
+          "evidence": "frontmatter_name=citation-cli-github",
+          "passed": true,
+          "path": "skills/citation-cli-github/SKILL.md",
+          "rule": "skill_name",
+          "weight": 2
+        },
+        {
+          "evidence": "characters=129; allowed1..400",
+          "passed": true,
+          "path": "skills/citation-cli-github/SKILL.md",
+          "rule": "skill_description",
+          "weight": 2
+        },
+        {
+          "evidence": "Explicit trigger cue required; semantic suitability not inferred",
+          "passed": true,
+          "path": "skills/citation-cli-github/SKILL.md",
+          "rule": "skill_trigger",
+          "weight": 1
+        },
+        {
+          "evidence": "Default/first action cue required",
+          "passed": true,
+          "path": "skills/citation-cli-github/SKILL.md",
+          "rule": "skill_default",
+          "weight": 1
+        },
+        {
+          "evidence": "Inspectable result cue required",
+          "passed": true,
+          "path": "skills/citation-cli-github/SKILL.md",
+          "rule": "skill_result",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references=none",
+          "passed": true,
+          "path": "skills/citation-cli-github/SKILL.md",
+          "rule": "skill_references",
+          "weight": 2
+        },
+        {
+          "evidence": "Missing relative targets=none",
+          "passed": true,
+          "path": "skills/citation-cli-github/SKILL.md",
+          "rule": "skill_links",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "name": "citation-cli-review",
+      "path": "skills/citation-cli-review/SKILL.md",
+      "rules": [
+        {
+          "evidence": "frontmatter_name=citation-cli-review",
+          "passed": true,
+          "path": "skills/citation-cli-review/SKILL.md",
+          "rule": "skill_name",
+          "weight": 2
+        },
+        {
+          "evidence": "characters=159; allowed1..400",
+          "passed": true,
+          "path": "skills/citation-cli-review/SKILL.md",
+          "rule": "skill_description",
+          "weight": 2
+        },
+        {
+          "evidence": "Explicit trigger cue required; semantic suitability not inferred",
+          "passed": true,
+          "path": "skills/citation-cli-review/SKILL.md",
+          "rule": "skill_trigger",
+          "weight": 1
+        },
+        {
+          "evidence": "Default/first action cue required",
+          "passed": true,
+          "path": "skills/citation-cli-review/SKILL.md",
+          "rule": "skill_default",
+          "weight": 1
+        },
+        {
+          "evidence": "Inspectable result cue required",
+          "passed": true,
+          "path": "skills/citation-cli-review/SKILL.md",
+          "rule": "skill_result",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references=none",
+          "passed": true,
+          "path": "skills/citation-cli-review/SKILL.md",
+          "rule": "skill_references",
+          "weight": 2
+        },
+        {
+          "evidence": "Missing relative targets=none",
+          "passed": true,
+          "path": "skills/citation-cli-review/SKILL.md",
+          "rule": "skill_links",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "name": "citation-cli-setup",
+      "path": "skills/citation-cli-setup/SKILL.md",
+      "rules": [
+        {
+          "evidence": "frontmatter_name=citation-cli-setup",
+          "passed": true,
+          "path": "skills/citation-cli-setup/SKILL.md",
+          "rule": "skill_name",
+          "weight": 2
+        },
+        {
+          "evidence": "characters=116; allowed1..400",
+          "passed": true,
+          "path": "skills/citation-cli-setup/SKILL.md",
+          "rule": "skill_description",
+          "weight": 2
+        },
+        {
+          "evidence": "Explicit trigger cue required; semantic suitability not inferred",
+          "passed": true,
+          "path": "skills/citation-cli-setup/SKILL.md",
+          "rule": "skill_trigger",
+          "weight": 1
+        },
+        {
+          "evidence": "Default/first action cue required",
+          "passed": true,
+          "path": "skills/citation-cli-setup/SKILL.md",
+          "rule": "skill_default",
+          "weight": 1
+        },
+        {
+          "evidence": "Inspectable result cue required",
+          "passed": true,
+          "path": "skills/citation-cli-setup/SKILL.md",
+          "rule": "skill_result",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references=none",
+          "passed": true,
+          "path": "skills/citation-cli-setup/SKILL.md",
+          "rule": "skill_references",
+          "weight": 2
+        },
+        {
+          "evidence": "Missing relative targets=none",
+          "passed": true,
+          "path": "skills/citation-cli-setup/SKILL.md",
+          "rule": "skill_links",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "name": "citation-hosted-setup",
+      "path": "skills/citation-hosted-setup/SKILL.md",
+      "rules": [
+        {
+          "evidence": "frontmatter_name=citation-hosted-setup",
+          "passed": true,
+          "path": "skills/citation-hosted-setup/SKILL.md",
+          "rule": "skill_name",
+          "weight": 2
+        },
+        {
+          "evidence": "characters=143; allowed1..400",
+          "passed": true,
+          "path": "skills/citation-hosted-setup/SKILL.md",
+          "rule": "skill_description",
+          "weight": 2
+        },
+        {
+          "evidence": "Explicit trigger cue required; semantic suitability not inferred",
+          "passed": true,
+          "path": "skills/citation-hosted-setup/SKILL.md",
+          "rule": "skill_trigger",
+          "weight": 1
+        },
+        {
+          "evidence": "Default/first action cue required",
+          "passed": true,
+          "path": "skills/citation-hosted-setup/SKILL.md",
+          "rule": "skill_default",
+          "weight": 1
+        },
+        {
+          "evidence": "Inspectable result cue required",
+          "passed": true,
+          "path": "skills/citation-hosted-setup/SKILL.md",
+          "rule": "skill_result",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references=none",
+          "passed": true,
+          "path": "skills/citation-hosted-setup/SKILL.md",
+          "rule": "skill_references",
+          "weight": 2
+        },
+        {
+          "evidence": "Missing relative targets=none",
+          "passed": true,
+          "path": "skills/citation-hosted-setup/SKILL.md",
+          "rule": "skill_links",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "name": "source-grounded-review",
+      "path": "skills/source-grounded-review/SKILL.md",
+      "rules": [
+        {
+          "evidence": "frontmatter_name=source-grounded-review",
+          "passed": true,
+          "path": "skills/source-grounded-review/SKILL.md",
+          "rule": "skill_name",
+          "weight": 2
+        },
+        {
+          "evidence": "characters=140; allowed1..400",
+          "passed": true,
+          "path": "skills/source-grounded-review/SKILL.md",
+          "rule": "skill_description",
+          "weight": 2
+        },
+        {
+          "evidence": "Explicit trigger cue required; semantic suitability not inferred",
+          "passed": true,
+          "path": "skills/source-grounded-review/SKILL.md",
+          "rule": "skill_trigger",
+          "weight": 1
+        },
+        {
+          "evidence": "Default/first action cue required",
+          "passed": true,
+          "path": "skills/source-grounded-review/SKILL.md",
+          "rule": "skill_default",
+          "weight": 1
+        },
+        {
+          "evidence": "Inspectable result cue required",
+          "passed": true,
+          "path": "skills/source-grounded-review/SKILL.md",
+          "rule": "skill_result",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references=none",
+          "passed": true,
+          "path": "skills/source-grounded-review/SKILL.md",
+          "rule": "skill_references",
+          "weight": 2
+        },
+        {
+          "evidence": "Missing relative targets=none",
+          "passed": true,
+          "path": "skills/source-grounded-review/SKILL.md",
+          "rule": "skill_links",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    }
+  ],
+  "threshold": 8,
+  "toolCount": 8,
+  "toolWeights": {
+    "annotations": 0.2,
+    "description": 0.25,
+    "parameters": 0.3,
+    "retrieval": 0.25
+  },
+  "tools": [
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "search_quotes",
+      "parameters": 10.0,
+      "retrieval": 10.0,
+      "rules": [
+        {
+          "evidence": "characters=444; allowed1..900",
+          "passed": true,
+          "path": "search_quotes.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=search",
+          "passed": true,
+          "path": "search_quotes.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "search_quotes.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_quote",
+          "passed": true,
+          "path": "search_quotes.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "search_quotes.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "search_quotes.inputSchema.query",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.query",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.query",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "search_quotes.inputSchema.source",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.source",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.source",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "search_quotes.inputSchema.page",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=True; default_valid=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.page",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=True; lower=True; upper=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.page",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "search_quotes.inputSchema.size",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=True; default_valid=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.size",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=True; lower=True; upper=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.size",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "search_quotes.inputSchema.pdf_page",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=True; default_valid=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.pdf_page",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=True; lower=True; upper=True",
+          "passed": true,
+          "path": "search_quotes.inputSchema.pdf_page",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=13; allowed1..40",
+          "passed": true,
+          "path": "search_quotes.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "search_quotes.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "search_quotes.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "search_quotes.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "search_quotes.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "list_documents",
+      "parameters": 10.0,
+      "retrieval": 10.0,
+      "rules": [
+        {
+          "evidence": "characters=286; allowed1..900",
+          "passed": true,
+          "path": "list_documents.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=list",
+          "passed": true,
+          "path": "list_documents.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "list_documents.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_document",
+          "passed": true,
+          "path": "list_documents.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "list_documents.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "list_documents.inputSchema.query",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "list_documents.inputSchema.query",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "list_documents.inputSchema.query",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=14; allowed1..40",
+          "passed": true,
+          "path": "list_documents.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "list_documents.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "list_documents.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "list_documents.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "list_documents.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "get_document",
+      "parameters": 10.0,
+      "retrieval": 7.5,
+      "rules": [
+        {
+          "evidence": "characters=366; allowed1..900",
+          "passed": true,
+          "path": "get_document.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=read",
+          "passed": true,
+          "path": "get_document.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "get_document.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_quote_context",
+          "passed": true,
+          "path": "get_document.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "get_document.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_document.inputSchema.id",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=True; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "get_document.inputSchema.id",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "get_document.inputSchema.id",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_document.inputSchema.query",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "get_document.inputSchema.query",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "get_document.inputSchema.query",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_document.inputSchema.page",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=True; default_valid=True",
+          "passed": true,
+          "path": "get_document.inputSchema.page",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=True; lower=True; upper=True",
+          "passed": true,
+          "path": "get_document.inputSchema.page",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_document.inputSchema.pdf_page",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=True; default_valid=True",
+          "passed": true,
+          "path": "get_document.inputSchema.pdf_page",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=True; lower=True; upper=True",
+          "passed": true,
+          "path": "get_document.inputSchema.pdf_page",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=12; allowed1..40",
+          "passed": true,
+          "path": "get_document.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_document.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_document.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_document.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_document.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 9.375
+    },
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "get_quote",
+      "parameters": 10.0,
+      "retrieval": 10.0,
+      "rules": [
+        {
+          "evidence": "characters=424; allowed1..900",
+          "passed": true,
+          "path": "get_quote.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=retrieve",
+          "passed": true,
+          "path": "get_quote.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "get_quote.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_quote_context",
+          "passed": true,
+          "path": "get_quote.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "get_quote.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_quote.inputSchema.id",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=True; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "get_quote.inputSchema.id",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "get_quote.inputSchema.id",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=9; allowed1..40",
+          "passed": true,
+          "path": "get_quote.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_quote.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_quote.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_quote.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_quote.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "get_quote_context",
+      "parameters": 10.0,
+      "retrieval": 6.666666666666666,
+      "rules": [
+        {
+          "evidence": "characters=501; allowed1..900",
+          "passed": true,
+          "path": "get_quote_context.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=retrieve",
+          "passed": true,
+          "path": "get_quote_context.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "get_quote_context.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_quote",
+          "passed": true,
+          "path": "get_quote_context.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "get_quote_context.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_quote_context.inputSchema.quote_id",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=True; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "get_quote_context.inputSchema.quote_id",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "get_quote_context.inputSchema.quote_id",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_quote_context.inputSchema.surrounding",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=True; default_valid=True",
+          "passed": true,
+          "path": "get_quote_context.inputSchema.surrounding",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=True; lower=True; upper=True",
+          "passed": true,
+          "path": "get_quote_context.inputSchema.surrounding",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=17; allowed1..40",
+          "passed": true,
+          "path": "get_quote_context.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_quote_context.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_quote_context.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_quote_context.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_quote_context.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 9.1667
+    },
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "verify_quote",
+      "parameters": 10.0,
+      "retrieval": 5.0,
+      "rules": [
+        {
+          "evidence": "characters=514; allowed1..900",
+          "passed": true,
+          "path": "verify_quote.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=check",
+          "passed": true,
+          "path": "verify_quote.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "verify_quote.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_quote_context",
+          "passed": true,
+          "path": "verify_quote.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "verify_quote.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "verify_quote.inputSchema.text",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=True; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "verify_quote.inputSchema.text",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "verify_quote.inputSchema.text",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "verify_quote.inputSchema.source",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "verify_quote.inputSchema.source",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "verify_quote.inputSchema.source",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "verify_quote.inputSchema.limit",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=True; default_valid=True",
+          "passed": true,
+          "path": "verify_quote.inputSchema.limit",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=True; lower=True; upper=True",
+          "passed": true,
+          "path": "verify_quote.inputSchema.limit",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=12; allowed1..40",
+          "passed": true,
+          "path": "verify_quote.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "verify_quote.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "verify_quote.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "verify_quote.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "verify_quote.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 8.75
+    },
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "get_bibliography",
+      "parameters": 10.0,
+      "retrieval": 10.0,
+      "rules": [
+        {
+          "evidence": "characters=346; allowed1..900",
+          "passed": true,
+          "path": "get_bibliography.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=list",
+          "passed": true,
+          "path": "get_bibliography.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "get_bibliography.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_document",
+          "passed": true,
+          "path": "get_bibliography.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "get_bibliography.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "get_bibliography.inputSchema.query",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "get_bibliography.inputSchema.query",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "get_bibliography.inputSchema.query",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=16; allowed1..40",
+          "passed": true,
+          "path": "get_bibliography.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_bibliography.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_bibliography.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "get_bibliography.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "get_bibliography.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 10.0
+    },
+    {
+      "annotations": 10.0,
+      "description": 10.0,
+      "name": "upload_document",
+      "parameters": 10.0,
+      "retrieval": 7.5,
+      "rules": [
+        {
+          "evidence": "characters=269; allowed1..900",
+          "passed": true,
+          "path": "upload_document.description",
+          "rule": "description_length",
+          "weight": 1
+        },
+        {
+          "evidence": "first_word=import",
+          "passed": true,
+          "path": "upload_document.description",
+          "rule": "action_first",
+          "weight": 1
+        },
+        {
+          "evidence": "Requires an explicit use/when/before/after/if cue; semantic correctness is not inferred",
+          "passed": true,
+          "path": "upload_document.description",
+          "rule": "use_context",
+          "weight": 1
+        },
+        {
+          "evidence": "Standalone build exemption or expected one of: get_document",
+          "passed": true,
+          "path": "upload_document.description",
+          "rule": "neighbor_handoff",
+          "weight": 1
+        },
+        {
+          "evidence": "Undeclared tool-shaped references: none",
+          "passed": true,
+          "path": "upload_document.description",
+          "rule": "declared_references",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "upload_document.inputSchema.filename",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=True; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.filename",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.filename",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "upload_document.inputSchema.content_base64",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=True; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.content_base64",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.content_base64",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "upload_document.inputSchema.title",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.title",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.title",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "upload_document.inputSchema.authors",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.authors",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.authors",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "upload_document.inputSchema.year",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.year",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.year",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "Description present=True; undeclared references=none",
+          "passed": true,
+          "path": "upload_document.inputSchema.doi",
+          "rule": "parameter_description",
+          "weight": 2
+        },
+        {
+          "evidence": "enum=False; required=False; default_present=False; default_valid=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.doi",
+          "rule": "enum_default",
+          "weight": 1
+        },
+        {
+          "evidence": "numeric=False; lower=True; upper=True",
+          "passed": true,
+          "path": "upload_document.inputSchema.doi",
+          "rule": "numeric_bounds",
+          "weight": 1
+        },
+        {
+          "evidence": "characters=15; allowed1..40",
+          "passed": true,
+          "path": "upload_document.title",
+          "rule": "tool_title",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "upload_document.annotations.readOnlyHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "upload_document.annotations.destructiveHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=True; expected=True",
+          "passed": true,
+          "path": "upload_document.annotations.idempotentHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        },
+        {
+          "evidence": "actual=False; expected=False",
+          "passed": true,
+          "path": "upload_document.annotations.openWorldHint",
+          "rule": "annotation_hint",
+          "weight": 1
+        }
+      ],
+      "score": 9.375
+    }
+  ],
+  "weights": {
+    "annotations": 1.0,
+    "count": 1.0,
+    "descriptions": 1.5,
+    "distinct_jobs": 2.0,
+    "lifecycle": 1.0,
+    "naming": 1.0,
+    "parameters": 1.5,
+    "skills": 1.0
+  },
+  "wouldBlock": false
+}

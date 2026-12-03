@@ -42,9 +42,25 @@ TOOLS = tuple(t for t in LOCAL_TOOLS if t["name"] in SAFE_NAMES) + (
                 "maxLength": 4 * ((MAX_UPLOAD + 2) // 3),
                 "description": "Standard base64 of original file bytes.",
             },
-            **{
-                key: {"type": "string", "maxLength": 2000}
-                for key in ("title", "authors", "year", "doi")
+            "title": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Optional publication title supplied with the file; leave empty if unknown.",
+            },
+            "authors": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Optional bibliographic author names supplied with this publication.",
+            },
+            "year": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Optional publication year as supplied; leave empty if unknown.",
+            },
+            "doi": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Optional publication DOI as supplied; leave empty if unknown.",
             },
         },
         ("filename", "content_base64"),

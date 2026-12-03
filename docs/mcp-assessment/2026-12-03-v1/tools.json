@@ -1,0 +1,285 @@
+{
+  "tools": [
+    {
+      "name": "search_quotes",
+      "title": "Search quotes",
+      "description": "Search stored quotations and machine-extracted excerpts by words or phrases in the connected library. BM25 ranks matching passages; returns full text, search previews, exact IDs, source versions and page locators. Use for topic discovery before choosing a candidate quotation. Read one result with get_quote, inspect surrounding text with get_quote_context, or compare supplied wording with verify_quote. Search ranking does not verify a claim.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words or double-quoted phrase; operators are treated literally.",
+            "maxLength": 500
+          },
+          "source": {
+            "type": "string",
+            "description": "Optional exact document ID from list_documents."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "default": 1,
+            "description": "Result-page number starting at 1; separate from a physical PDF page."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Maximum matching passages per result page, from 1 to 100."
+          },
+          "pdf_page": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "default": 0,
+            "description": "Physical PDF page starting at 1; 0 includes every page. Printed page labels can differ."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_documents",
+      "title": "List documents",
+      "description": "List the inventory of indexed document versions with source IDs, citation metadata and extraction status. Use when choosing an existing document before reading its contents with get_document. This enumerates the connected library; it does not search external literature or import files.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional title/author terms."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_document",
+      "title": "Get document",
+      "description": "Read one indexed document and its recorded contents, optionally filtered by text or physical PDF page. Returns version metadata, page navigation and paginated passages. Use after list_documents to inspect a source; use get_quote for one passage record or get_quote_context for neighboring text and source validation. Machine extraction is not verified transcription.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Exact document ID from list_documents."
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional words or double-quoted phrase within this document; empty includes all recorded passages."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "default": 1,
+            "description": "Result-page number starting at 1; separate from a physical PDF page."
+          },
+          "pdf_page": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "default": 0,
+            "description": "Physical PDF page starting at 1; 0 includes every page. Printed page labels can differ."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_quote",
+      "title": "Get quote",
+      "description": "Retrieve one complete stored quotation or extracted excerpt by its exact identifier. Returns literal record text, citation, stored source hash, PDF page locator and bounding box when recorded, and original-file URL. Use after search_quotes or get_document when the passage ID is known. Use get_quote_context to add neighboring passages and check current source bytes. Machine-extracted wording is not verified transcription.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Exact passage ID from search_quotes or get_document."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_quote_context",
+      "title": "Get quote context",
+      "description": "Retrieve a quotation by exact ID with complete literal text, source bibliography, original-file access, current source SHA256 validation and surrounding indexed passages in recorded source order. Resolve ambiguous or unverified provenance before attribution. Use the returned next_steps to read methods, results and limitations, then assess claim support separately. Use get_quote when only the stored record is needed. A window is not the whole source and this tool does not judge scientific support.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Exact passage ID from search_quotes, get_document or verify_quote."
+          },
+          "surrounding": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 2,
+            "description": "Maximum adjacent indexed passages on each side."
+          }
+        },
+        "required": [
+          "quote_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "verify_quote",
+      "title": "Verify quote",
+      "description": "Check supplied quote text against the connected quotation corpus. Returns an exact_match, formatting_match, no_exact_match or not_found verdict, literal source wording, source/page locators and differences. When wording differs, alternatives are lexical replacement candidates, not verified claims. Preserve exact_quote when citing, inspect registry_verified, resolve source_selection_required before attribution, and use get_quote_context to read the source context. No scientific or semantic support is inferred.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "description": "Quotation to verify; preserve wording and punctuation."
+          },
+          "source": {
+            "type": "string",
+            "description": "Exact document ID when checking attribution to a specific work. Without it, all indexed text is searched, including drafts."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5,
+            "description": "Maximum exact or nearby quotation candidates to return, from 1 to 10; not a confidence threshold."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_bibliography",
+      "title": "Get bibliography",
+      "description": "List publication bibliography records, including recorded authors, titles, dates and source links, optionally filtered by title or author terms. Use when preparing references. To read indexed source contents, use get_document with a document ID obtained from list_documents. Bibliographic metadata alone is not evidence that a claim is supported.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional terms filtering indexed publication records; leave empty to list available records."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "upload_document",
+      "title": "Upload document",
+      "description": "Import authorized PDF, DOCX, TXT or Markdown bytes into your account library. Maximum 10 MiB. SHA256 duplicates are not extracted again. Returns document ID and extraction status; machine extraction is not verified transcription. Use get_document and verify_quote next.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Basename only, including .pdf, .docx, .txt or .md."
+          },
+          "content_base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 13981016,
+            "description": "Standard base64 of original file bytes."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional publication title supplied with the file; leave empty if unknown."
+          },
+          "authors": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional bibliographic author names supplied with this publication."
+          },
+          "year": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional publication year as supplied; leave empty if unknown."
+          },
+          "doi": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional publication DOI as supplied; leave empty if unknown."
+          }
+        },
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

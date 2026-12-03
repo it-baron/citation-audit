@@ -462,3 +462,31 @@ Errors while writing nonempty input are not suppressed. The original
 parent-envelope assertion remains intact and passed locally with all five
 observability tests in the 63-test combined affected run. Linux verification
 will use the combined runtime and metadata delivery image.
+
+## Clarify tool selection and parameter metadata
+
+REQ-013 adds readable titles and completes parameter descriptions for all eight
+hosted tools. Descriptions distinguish topic discovery, one stored record,
+neighboring source context, literal comparison and bibliography retrieval;
+pagination is explicitly separate from physical PDF pages. Existing tool names,
+arguments, defaults, bounds, annotations and operation behavior are unchanged.
+Shared read-tool descriptions also improve the local stdio interface.
+
+The frozen local deterministic BM25/heuristic assessment improved from 8.7078
+to 9.6875 overall. Every tool now scores at least 8.75; all five packaged skill
+descriptions score 10. Policy, query, rubric and plugin hashes are unchanged.
+The get_quote/get_quote_context prefix warning is retained; no API rename was
+needed. These are local rubric scores, not Glama scores, model judgments or
+scientific-support proof. Baseline, final assessment and full tools/list metadata
+are preserved in docs/mcp-assessment/2026-12-03-v1.
+
+Verification: 63 affected tests PASS in 23.029 seconds, Ruff PASS, scoped strict
+mypy PASS for hosted_process, hosted_tools and the new metadata tests. Tests
+compare metadata-neutral schemas to the retained live contract (including the
+actual title parameter), require readable descriptions and reject handoffs to
+tools unavailable on the same transport. Wingbox impact preceded all edits:
+mcp_server direct dependents are covered by MCP/setup and hosted HTTP tests;
+hosted_tools/hosted_process/ingestion paths by limits, observability and hosted
+library tests; quote/context protocol tests exercise the shared descriptions
+and real stdio/HTTP flows. Local E2E and deployed OAuth acceptance remain
+separate evidence; this entry does not claim a new deployment.

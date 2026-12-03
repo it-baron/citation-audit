@@ -27,8 +27,20 @@ PROTOCOL = "2025-11-25"
 SUPPORTED = (PROTOCOL, "2025-06-18")
 ROOT = Path.cwd()
 TEXT = {"type": "string"}
-PAGE = {"type": "integer", "minimum": 1, "maximum": 100000, "default": 1}
-PDF_PAGE = {"type": "integer", "minimum": 0, "maximum": 100000, "default": 0}
+PAGE = {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 100000,
+    "default": 1,
+    "description": "Result-page number starting at 1; separate from a physical PDF page.",
+}
+PDF_PAGE = {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 100000,
+    "default": 0,
+    "description": "Physical PDF page starting at 1; 0 includes every page. Printed page labels can differ.",
+}
 
 
 def tool(
@@ -40,6 +52,7 @@ def tool(
 ) -> dict:
     return {
         "name": name,
+        "title": name.replace("_", " ").capitalize(),
         "description": description,
         "inputSchema": {
             "type": "object",
@@ -59,7 +72,7 @@ def tool(
 TOOLS = (
     tool(
         "search_quotes",
-        "Search local registered quotations and separately labelled machine-extracted passages with BM25. Returns full stored text plus search previews, exact IDs, source versions and page locators. Use get_quote to retrieve one complete record; no semantic verification is inferred.",
+        "Search stored quotations and machine-extracted excerpts by words or phrases in the connected library. BM25 ranks matching passages; returns full text, search previews, exact IDs, source versions and page locators. Use for topic discovery before choosing a candidate quotation. Read one result with get_quote, inspect surrounding text with get_quote_context, or compare supplied wording with verify_quote. Search ranking does not verify a claim.",
         {
             "query": {
                 **TEXT,
@@ -71,21 +84,30 @@ TOOLS = (
                 "description": "Optional exact document ID from list_documents.",
             },
             "page": PAGE,
-            "size": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+            "size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20,
+                "description": "Maximum matching passages per result page, from 1 to 100.",
+            },
             "pdf_page": PDF_PAGE,
         },
     ),
     tool(
         "list_documents",
-        "List indexed document versions with source IDs, citations, quote counts and extraction status. This enumerates the local archive, not external literature.",
+        "List the inventory of indexed document versions with source IDs, citation metadata and extraction status. Use when choosing an existing document before reading its contents with get_document. This enumerates the connected library; it does not search external literature or import files.",
         {"query": {**TEXT, "description": "Optional title/author terms."}},
     ),
     tool(
         "get_document",
-        "Read one indexed document and its recorded passages in page/block order, with optional text or physical-page filter. Returns version metadata, page navigation and paginated passages.",
+        "Read one indexed document and its recorded contents, optionally filtered by text or physical PDF page. Returns version metadata, page navigation and paginated passages. Use after list_documents to inspect a source; use get_quote for one passage record or get_quote_context for neighboring text and source validation. Machine extraction is not verified transcription.",
         {
             "id": {**TEXT, "description": "Exact document ID from list_documents."},
-            "query": TEXT,
+            "query": {
+                **TEXT,
+                "description": "Optional words or double-quoted phrase within this document; empty includes all recorded passages.",
+            },
             "page": PAGE,
             "pdf_page": PDF_PAGE,
         },
@@ -93,7 +115,7 @@ TOOLS = (
     ),
     tool(
         "get_quote",
-        "Return the complete stored quotation or machine-extracted passage, citation, source hash, PDF page, bounding box and original-file URL. Machine extraction is not represented as a verified quotation.",
+        "Retrieve one complete stored quotation or extracted excerpt by its exact identifier. Returns literal record text, citation, stored source hash, PDF page locator and bounding box when recorded, and original-file URL. Use after search_quotes or get_document when the passage ID is known. Use get_quote_context to add neighboring passages and check current source bytes. Machine-extracted wording is not verified transcription.",
         {
             "id": {
                 **TEXT,
@@ -104,7 +126,7 @@ TOOLS = (
     ),
     tool(
         "get_quote_context",
-        "Retrieve a quotation by exact ID with complete literal text, source bibliography, original-file access, current source SHA256 validation and surrounding indexed passages in recorded source order. Resolve ambiguous or unverified provenance before attribution. Use the returned next_steps to read methods, results and limitations, then assess claim support separately. A window is not the whole source and this tool does not judge scientific support.",
+        "Retrieve a quotation by exact ID with complete literal text, source bibliography, original-file access, current source SHA256 validation and surrounding indexed passages in recorded source order. Resolve ambiguous or unverified provenance before attribution. Use the returned next_steps to read methods, results and limitations, then assess claim support separately. Use get_quote when only the stored record is needed. A window is not the whole source and this tool does not judge scientific support.",
         {
             "quote_id": {
                 **TEXT,
@@ -124,7 +146,7 @@ TOOLS = (
     ),
     tool(
         "verify_quote",
-        "Check supplied quote text against the local quotation corpus. Returns an exact_match, formatting_match, no_exact_match or not_found verdict, literal source wording, source/page locators and differences. When wording differs, alternatives are lexical replacement candidates, not verified claims. Preserve exact_quote when citing, inspect context and registry_verified, and resolve source_selection_required before attribution. No scientific or semantic support is inferred.",
+        "Check supplied quote text against the connected quotation corpus. Returns an exact_match, formatting_match, no_exact_match or not_found verdict, literal source wording, source/page locators and differences. When wording differs, alternatives are lexical replacement candidates, not verified claims. Preserve exact_quote when citing, inspect registry_verified, resolve source_selection_required before attribution, and use get_quote_context to read the source context. No scientific or semantic support is inferred.",
         {
             "text": {
                 **TEXT,
@@ -136,7 +158,13 @@ TOOLS = (
                 **TEXT,
                 "description": "Exact document ID when checking attribution to a specific work. Without it, all indexed text is searched, including drafts.",
             },
-            "limit": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5},
+            "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 5,
+                "description": "Maximum exact or nearby quotation candidates to return, from 1 to 10; not a confidence threshold.",
+            },
         },
         ("text",),
     ),
@@ -161,8 +189,13 @@ TOOLS = (
     ),
     tool(
         "get_bibliography",
-        "List current publication records and source links, optionally filtered by title or author terms. Bibliographic metadata alone is not evidence that a claim is supported.",
-        {"query": TEXT},
+        "List publication bibliography records, including recorded authors, titles, dates and source links, optionally filtered by title or author terms. Use when preparing references. To read indexed source contents, use get_document with a document ID obtained from list_documents. Bibliographic metadata alone is not evidence that a claim is supported.",
+        {
+            "query": {
+                **TEXT,
+                "description": "Optional terms filtering indexed publication records; leave empty to list available records.",
+            }
+        },
     ),
     tool(
         "index_document",
