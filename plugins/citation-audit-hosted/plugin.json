@@ -1,0 +1,42 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "citation-audit",
+  "version": "0.3.0",
+  "description": "Search hosted sources and check quotations, pages and scientific claim support.",
+  "author": {
+    "name": "Aileron Technologies",
+    "url": "https://platform.aileron-tech.com"
+  },
+  "homepage": "https://platform.aileron-tech.com",
+  "repository": "https://github.com/it-baron/citation-audit",
+  "license": "MIT",
+  "keywords": [
+    "citations",
+    "research",
+    "source-context",
+    "hosted-library"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/citation-hosted-setup/SKILL.md",
+      "interface": {
+        "displayName": "Citation Audit",
+        "shortDescription": "Verify quotes against sources",
+        "longDescription": "Upload authorized source documents to an account-scoped hosted library, search passages, compare exact quotations and retrieve source context. Literal matches do not establish scientific support. Requires an Aileron API key and a current platform grant; IP allowlists apply.",
+        "developerName": "Aileron Technologies",
+        "category": "Productivity",
+        "brandColor": "#087F8C",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "websiteURL": "https://platform.aileron-tech.com",
+        "supportURL": "https://github.com/it-baron/citation-audit/issues",
+        "privacyPolicyURL": "https://github.com/it-baron/citation-audit/blob/main/plugins/citation-audit-hosted/PRIVACY.md",
+        "defaultPrompt": [
+          "Show the documents in my hosted citation library.",
+          "Check this quotation and its page against the cited source.",
+          "Assess whether the cited evidence supports this paragraph."
+        ]
+      }
+    }
+  }
+}

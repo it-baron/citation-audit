@@ -1,0 +1,33 @@
+{
+  "name": "citation-audit",
+  "version": "0.3.0",
+  "description": "Search hosted sources and check quotations, pages and scientific claim support.",
+  "author": {
+    "name": "Aileron Technologies",
+    "url": "https://platform.aileron-tech.com"
+  },
+  "homepage": "https://platform.aileron-tech.com",
+  "repository": "https://github.com/it-baron/citation-audit",
+  "license": "MIT",
+  "keywords": [
+    "citations",
+    "research",
+    "source-context",
+    "hosted-library"
+  ],
+  "displayName": "Citation Audit",
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/it-baron/citation-audit/tree/main/plugins/citation-audit-hosted",
+  "supportUrl": "https://github.com/it-baron/citation-audit/issues",
+  "privacyPolicyUrl": "https://github.com/it-baron/citation-audit/blob/main/plugins/citation-audit-hosted/PRIVACY.md",
+  "mcpServers": "./mcp.claude.json",
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Aileron API key",
+      "description": "Your shared MCP API key from https://platform.aileron-tech.com. Enter it in secure connection settings, not in chat.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

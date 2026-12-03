@@ -198,3 +198,32 @@ A coordinated single-thread refresh and diff_functions identify parse_entitlemen
 parse_client_ip, PlatformAuthorizer, create_app and main. Usages point to direct
 parser tests and HTTP tests through create_app; main is exercised by the actual
 container entrypoint. No unrelated source or research files were changed.
+
+## Package the hosted MCP connection separately
+
+Added plugins/citation-audit-hosted as Citation Audit 0.3.0, preserving the local
+and CLI-only packages and their existing marketplace entries. The hosted bundle
+declares the canonical remote endpoint, two source-grounded workflow skills,
+original icons, MIT license and explicit hosted retention documentation.
+Claude uses its required sensitive api_key user setting; the portable OpenAI
+server declares API-key authentication with the X-Api-Key custom header and no
+embedded headers or credentials. The package keeps the citation-audit identity
+for the existing full OpenAI submission; it is not duplicated in the local catalog.
+
+Verification: native Claude directory validation with --strict passed with zero
+errors, warnings and directory findings; both skills passed skill-creator checks.
+The portable plugin manifest passed the Agent Plugins 1.0.0 JSON schema. The MCP
+transport uses streamable-http as documented by OpenAI. That generic MCP schema
+currently forbids server extensions, while OpenAI's current packaging guide
+requires extensions.com.openai.auth for authentication. The documented auth
+declaration is retained; generic whole-MCP schema validation therefore remains
+incompatible, and OpenAI portal validation is still required. Its public portal
+also currently has no API-key connection flow. No unauthenticated workaround,
+static key, publication claim or private document is included. This metadata-only
+change did not rerun runtime tests; live rollout is owned by the platform task.
+
+Wingbox queries for the new bundle paths returned no-match before creation;
+manifests, documentation and skill instructions are non-code. The existing
+validated CAD Claude userConfig contract and official OpenAI plugin/auth docs
+were checked directly as cross-repository/public contracts. Existing catalog
+entries and release tags are unchanged.

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "citation-audit": {
+      "type": "http",
+      "url": "https://citation-audit.aileron-tech.com/mcp",
+      "headers": {
+        "X-Api-Key": "${user_config.api_key}"
+      }
+    }
+  }
+}
