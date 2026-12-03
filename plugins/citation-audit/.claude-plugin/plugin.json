@@ -1,7 +1,7 @@
 {
   "name": "citation-audit",
   "displayName": "Citation Audit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Search local sources and review quotations, provenance and claim support.",
   "author": {
     "name": "it-baron",

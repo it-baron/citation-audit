@@ -37,3 +37,11 @@ Preserved the established MCP tool-error response for empty quotation text while
 The first release-wide run executed 165 Python tests: 164 passed and the quotation error-contract regression failed. After the fix, all 32 affected quotation, context and MCP tests passed. The 15 GitHub setup integration tests exercise real Git/LFS and mock only GitHub service responses; five independently reproduced setup defects were fixed and rechecked. Seven JavaScript tests, configured Ruff and strict mypy scopes passed. Native Claude and Codex plugin discovery and schema validation passed; official directory submission remains a separate release step.
 
 Final [public CI](https://github.com/it-baron/citation-audit/actions/runs/47146784372) passed all 166 Python tests, seven JavaScript tests, static checks and the valid/invalid synthetic composite-Action flows. Independent wheel review verified 255 RECORD entries, 249 source-equal package files and 14 licenses, with no private data. Wheel SHA256: a48916dd0345a3b01ff4e1707166720bb72925e533b6d9a62b18f06c8c545db9. The pinned plugin runtime was launched through uvx: version 0.2.0, twelve tools, explicit setup-required response and clean process exit; the user's default configuration remained unchanged.
+
+## Plugin 0.2.1
+
+### Fixes
+
+Shortened the Codex directory description to "Verify quotes against sources" (29 characters) and advanced both plugin manifests to 0.2.1. The Python package and GitHub Action remain 0.2.0; the MCP runtime remains pinned to 1b2053211f1f94ffeb6713dcd1c11cae6f844026.
+
+Verified the shared plugin and MCP schemas, strict native Claude validation with no warnings, and native Codex discovery of 0.2.1. This metadata correction does not establish approval or publication in either official directory.

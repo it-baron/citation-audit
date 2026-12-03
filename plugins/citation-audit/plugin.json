@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "citation-audit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Search local sources and review quotations, provenance and claim support.",
   "author": {
     "name": "it-baron",
@@ -17,7 +17,7 @@
       "requires_local_executor": true,
       "interface": {
         "displayName": "Citation Audit",
-        "shortDescription": "Check quotations against your local sources",
+        "shortDescription": "Verify quotes against sources",
         "longDescription": "Connect an existing local citation library or create an empty one. Search indexed passages, compare exact quotations and pages, retrieve source context, and assess claim support separately from lexical similarity. Requires local execution and uvx; no library is bundled or automatically uploaded.",
         "developerName": "it-baron",
         "category": "Productivity",
