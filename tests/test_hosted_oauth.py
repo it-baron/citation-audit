@@ -107,7 +107,16 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
             "Authorization": "Bearer opaque.token-123_~/+==",
             "X-Aileron-Original-Client-IP": "203.0.113.99",
             "X-Aileron-Service-Token": "forged",
+            "X-Account-ID": "caller-selected-account",
         }
+        self.assertEqual(
+            (
+                await self.post(
+                    token, arguments={"accountId": "caller-selected-account"}
+                )
+            )[0],
+            400,
+        )
         code, uploaded, _ = await self.post(
             token,
             "upload_document",
@@ -123,6 +132,7 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sent["Authorization"], token["Authorization"])
         self.assertNotIn("X-Api-Key", sent)
         self.assertNotIn("X-Aileron-Ingress", sent)
+        self.assertNotIn("X-Account-ID", sent)
         self.assertEqual(sent["X-Aileron-Service-Token"], "s" * 32)
         self.assertEqual(sent["X-Aileron-Original-Client-IP"], "198.51.100.10")
         async with self.client.get(

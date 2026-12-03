@@ -312,3 +312,27 @@ imports the real PlatformAuthorizer/create_app and drives HTTP through both.
 Diff-functions/usages show credential parsing and challenge generation wired
 through the boundary; native HTTP tests reach the nested handler at runtime.
 The requirement, service document and log are non-source graph exceptions.
+
+## Prepare the hosted OAuth catalog connection
+
+Portable hosted package 0.3.3 declares the dedicated public client
+aileron-openai-citation-audit, platform authorization/token endpoints, exact
+Citation MCP resource and citation-audit:mcp plus offline_access scopes. The
+platform owner confirmed PKCE/public-none and rotating refresh support. Actual
+portal callback registration and user sign-in remain deployment/portal checks;
+package validation does not establish a connected or published catalog entry.
+Onboarding and privacy text distinguish OAuth from the retained Claude API-key
+compatibility connection. The separate Claude-only 0.3.1 tree is unchanged.
+
+Portable manifest schema, native strict Claude compatibility and changed skill
+validation passed. The published generic MCP schema does not model OpenAI's
+auth extension; the package follows the current official OpenAI OAuth fields.
+No credentials are bundled. Wingbox impact preceded all non-source edits.
+
+The runtime image built from 1ad5228 passed 23 Linux HTTP/library/resource tests
+in 20.289 seconds under UID 10001, read-only root, 512 MiB/no swap, 0.75 CPU and
+64 PIDs; OOMKilled was false. Extra assertions confirm caller accountId input is
+rejected and account-selection headers are not forwarded. The first entrypoint
+probe ran before the listener was ready and got connection refused; logs then
+confirmed readiness, and health 200, untrusted ingress 403 and missing credential
+401 with resource challenge passed. Test containers and volumes were removed.

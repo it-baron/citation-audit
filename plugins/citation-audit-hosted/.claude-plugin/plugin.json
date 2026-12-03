@@ -1,6 +1,6 @@
 {
   "name": "citation-audit-hosted",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Search hosted sources and check quotations, pages and scientific claim support.",
   "author": {
     "name": "Aileron Technologies",

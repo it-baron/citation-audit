@@ -7,21 +7,23 @@ No local server, shell hook, personal library or credential is bundled.
 
 ## Connection
 
-Get an API key from https://platform.aileron-tech.com and enter it in your
-client's secure plugin connection settings. The platform checks the key, its
-IP allowlist and current access grant on every request. Administrator grants
-do not confer access to other accounts' documents.
+The portable OpenAI configuration in `mcp.json` uses OAuth through
+https://platform.aileron-tech.com. Connect through the client's sign-in flow;
+credentials are entered only on the platform's authentication page. The provided
+public client `aileron-openai-citation-audit` uses authorization code with PKCE,
+the `citation-audit:mcp` scope and `offline_access` for refresh. The exact portal
+callback must be registered before a connection can complete. No client secret,
+access token or static credential header is included in this package.
 
-Claude's manifest declares a required sensitive `api_key` and maps it to
-`X-Api-Key` in `mcp.claude.json`. The portable OpenAI configuration in `mcp.json`
-declares API-key authentication with the custom header `X-Api-Key`; it contains
-no token or static credential headers. The OpenAI public submission portal
-currently lacks the API-key connection flow, so a valid package alone does not
-complete MCP setup; publisher assistance from OpenAI is required. Do not mark
-this server as unauthenticated. See the official
-[authentication limitations](https://developers.openai.com/plugins/deploy/submission#authentication-limitations).
+Claude's compatibility manifest retains a required sensitive `api_key`, mapped
+to `X-Api-Key` by its explicitly referenced `mcp.claude.json`. Enter the key from
+https://platform.aileron-tech.com in secure connection settings. The portable
+OpenAI configuration uses OAuth independently of that compatibility manifest.
+The separate Claude-only delivery is unchanged. The platform checks the account's
+current grant on every request and API keys retain their per-key IP allowlists.
+Administrator grants do not confer access to other accounts' documents.
 
-IP restrictions apply to the address from which the client actually connects.
+API-key IP restrictions apply to the address from which the client actually connects.
 A cloud assistant may use its provider's outbound address. Change an allowlist
 only through the account's authorized key-management flow.
 

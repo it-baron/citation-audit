@@ -1,12 +1,15 @@
 # Hosted plugin data handling
 
 The hosted service is operated through Aileron's platform. This plugin connects
-to https://citation-audit.aileron-tech.com using an API key supplied in the
-assistant client's secure connection settings. No key is included in this package.
+to https://citation-audit.aileron-tech.com using OAuth for the portable OpenAI
+connection or an API key for the Claude compatibility connection. Authentication
+takes place in the platform's sign-in flow or the client's secure connection
+settings; no credential is included in this package.
 
-The service sends the key and trusted original client IP to the central platform
-to check revocation, per-key IP restrictions and the account's access grant.
-The citation adapter does not persist or log the raw key. This does not mean
+The service sends the selected credential and trusted original client IP to the
+central platform to check revocation, OAuth resource/scope or per-key IP
+restrictions, and the account's access grant. The citation adapter does not
+persist or log the raw credential. This does not mean
 that the assistant provider, gateway or central account service has no logs;
 their own settings and policies govern those systems.
 

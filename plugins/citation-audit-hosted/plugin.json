@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "citation-audit-hosted",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Search hosted sources and check quotations, pages and scientific claim support.",
   "author": {
     "name": "Aileron Technologies",
@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Citation Audit",
         "shortDescription": "Verify quotes against sources",
-        "longDescription": "Upload authorized source documents to an account-scoped hosted library, search passages, compare exact quotations and retrieve source context. Literal matches do not establish scientific support. Requires an Aileron API key and a current platform grant; IP allowlists apply.",
+        "longDescription": "Upload authorized source documents to an account-scoped hosted library, search passages, compare exact quotations and retrieve source context. Literal matches do not establish scientific support. Sign in through Aileron's platform with OAuth; a current account access grant is required.",
         "developerName": "Aileron Technologies",
         "category": "Productivity",
         "brandColor": "#087F8C",

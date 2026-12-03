@@ -8,16 +8,18 @@ description: Connect to the hosted Citation Audit library, inspect available doc
 Default: reuse the connected account and call `list_documents`. Installation
 alone does not upload documents or connect a local research directory.
 
-If the MCP connection needs authentication, direct the user to the client's
-secure connection settings for their Aileron API key from
-https://platform.aileron-tech.com. Do not ask for a key in chat or place one in
-commands, manuscript files or public issue reports. Claude uses its required
-sensitive `api_key` setting; Codex requires a client that supports API-key MCP
-connections. A portal or client without that setup cannot complete this
-connection; report that limitation rather than choosing unauthenticated access.
+If the MCP connection needs authentication, use the client's connection flow.
+The portable OpenAI package signs in with OAuth through
+https://platform.aileron-tech.com. The Claude compatibility connection uses its
+required sensitive `api_key` setting from the same platform. Keep passwords,
+tokens and keys in the corresponding sign-in or secure connection interface.
+If the client cannot complete that flow, report its actual error; an installed
+package alone does not prove a working account connection.
 
-On 401, the user must reconnect with a valid key. On 403, report the returned
-reason: the platform grant or the key's allowed client IP may block access.
+On 401, reconnect through the appropriate authentication flow. On 403, report
+the returned reason: missing OAuth scope, the account grant or the API key's
+allowed client IP may block access. For `insufficient_scope`, reconnect with the
+service scope requested by the server's challenge.
 Cloud clients can connect from a provider address instead of the user's home
 address. Do not relax IP restrictions or create a new paid subscription without
 the user's request. On 503, report service unavailability or an operation already

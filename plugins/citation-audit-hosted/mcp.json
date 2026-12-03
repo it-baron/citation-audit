@@ -7,9 +7,17 @@
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "api_key",
-            "headerScheme": "custom_header",
-            "headerName": "X-Api-Key"
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "aileron-openai-citation-audit",
+              "tokenEndpointAuthMethod": "none"
+            },
+            "authorizationServerBase": "https://platform.aileron-tech.com",
+            "authorizationUrl": "https://platform.aileron-tech.com/oauth2/auth",
+            "tokenUrl": "https://platform.aileron-tech.com/oauth2/token",
+            "resource": "https://citation-audit.aileron-tech.com/mcp",
+            "baseScopes": ["citation-audit:mcp", "offline_access"]
           }
         }
       }
