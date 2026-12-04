@@ -13,13 +13,18 @@ to API-key access. Opaque Bearer tokens are bounded to 2048 characters. The adap
 calls the configured platform entitlement endpoint for service `citation-audit`,
 with only the selected credential header.
 It requires an unlimited entitlement for that service and a nonblank opaque
-account ID. Paid access retains `subscriptionStatus: "active"` and a future
-timezone-qualified `validUntil`. Administrator access instead requires
-`grantType: "administrator"`, with neither subscription field present. Unknown
-or mixed grant variants are rejected. An administrator grant bypasses billing
-only; libraries and source files remain scoped to its platform account.
-Missing/revoked credentials return 401, unpaid/expired or IP-restricted access 403,
-backend failure or invalid success
+account ID. Authenticated Free accounts can use every hosted function with the
+explicit `grantType: "free"` variant. The shared gateway permits 10 requests per
+second per IP for Free access; the USD 5/month paid plan raises this to 100 across
+services, with the same functionality. Citation does not infer a rate tier.
+Paid access retains `subscriptionStatus: "active"` and a future
+timezone-qualified `validUntil`. Administrator access uses
+`grantType: "administrator"`. Free and administrator grants contain neither
+subscription field. Unknown or mixed grant variants are rejected; every library
+and source file remains scoped to its platform account.
+Missing/revoked credentials return 401; IP restrictions, insufficient OAuth
+scope or an expired paid DTO return 403. An expired paid DTO is never converted
+to Free locally: the platform must supply the current grant. Backend failure or invalid success
 payload 503. Redirects are rejected, TLS verification is mandatory in production,
 and the upstream timeout is five seconds. Credentials and entitlement responses are
 neither persisted nor cached. A separate configured `PLATFORM_INTERNAL_TOKEN` is
@@ -49,7 +54,7 @@ invalid addresses return 400 before the entitlement service is contacted.
 IPv6 is canonicalized and IPv4-mapped IPv6 becomes IPv4; lists, ports and scoped
 addresses are rejected. The adapter sends this validated IP as
 `X-Aileron-Original-Client-IP` only in its authenticated platform callback.
-The platform checks an API key's allowlist before granting either access variant.
+The platform checks an API key's allowlist before granting any access variant.
 OAuth remains subject to central account and token authorization; it does not
 turn an API key into an unrestricted Bearer token.
 Its explicit `ip_not_allowed` denial remains 403. No client-supplied original-IP
@@ -137,7 +142,7 @@ encrypted archives are rejected. An upload also requires 1 GiB free disk plus
 metering. A complex document may exhaust worker limits below the byte ceiling.
 Run one instance for this storage volume and monitor capacity independently.
 
-Rollout is additive: start the new isolated service, verify health and paid/denied
+Rollout is additive: start the new isolated service, verify health and Free/paid/denied
 requests, then route the domain. Rollback removes that route/container while
 preserving the new service volume. Existing local libraries and registries are
 never migrated by the hosted deployment.
@@ -148,9 +153,9 @@ never migrated by the hosted deployment.
 
 Real loopback HTTP tests exercise platform authorization, initialize/list/tools,
 text and PDF upload, duplicate handling, quote/context/hash/page/bbox retrieval,
-original/range access, two-account denial, revocation, expired/unpaid access,
+original/range access, two-account denial, revocation, expired paid DTOs,
 malformed responses, unavailable authorization, Origin/header/schema and size
-checks, separate administrator grants, mixed-grant rejection, ingress spoofing,
+checks, separate Free/administrator grants, mixed-grant rejection, ingress spoofing,
 canonical IP forwarding and central IP denial, partial-body admission,
 OAuth credential exclusivity, scope/resource challenges, per-request revocation,
 cross-credential account identity, redirect refusal and token confinement,

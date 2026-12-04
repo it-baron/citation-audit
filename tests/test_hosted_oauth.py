@@ -8,7 +8,12 @@ from pathlib import Path
 
 from aiohttp import ClientSession, web
 
-from citation_audit.hosted_auth import PlatformAuthorizer
+from citation_audit.hosted_auth import (
+    Authorized,
+    Denied,
+    PlatformAuthorizer,
+    parse_entitlement,
+)
 from citation_audit.hosted_server import create_app
 
 
@@ -98,6 +103,114 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
             self.url + "/api/tools/" + name, headers=headers, json=arguments or {}
         ) as response:
             return response.status, await response.json(), dict(response.headers)
+
+    def test_free_grant_requires_valid_identity_service_and_unmixed_fields(self):
+        # REQ-014: Free is an explicit central grant, never an inferred payment state.
+        now = datetime.now(UTC)
+        grant = {
+            "accountId": "free-account-a",
+            "service": "citation-audit",
+            "entitlement": "unlimited",
+            "grantType": "free",
+        }
+        self.assertEqual(parse_entitlement(grant, now), Authorized("free-account-a"))
+        for field, invalid in (
+            ("accountId", None),
+            ("accountId", 1),
+            ("accountId", ""),
+            ("accountId", " "),
+            ("accountId", "a" * 1025),
+            ("service", "cad"),
+            ("service", None),
+            ("entitlement", "credits"),
+            ("entitlement", None),
+            ("grantType", None),
+            ("grantType", "Free"),
+            ("grantType", "unknown"),
+            ("grantType", []),
+            ("grantType", {}),
+            ("grantType", True),
+            ("subscriptionStatus", "active"),
+            ("subscriptionStatus", None),
+            ("validUntil", (now + timedelta(days=1)).isoformat()),
+            ("validUntil", None),
+        ):
+            with self.subTest(field=field, value=invalid):
+                self.assertIsInstance(
+                    parse_entitlement({**grant, field: invalid}, now), Denied
+                )
+        for missing in grant:
+            with self.subTest(missing=missing):
+                self.assertIsInstance(
+                    parse_entitlement(
+                        {k: v for k, v in grant.items() if k != missing}, now
+                    ),
+                    Denied,
+                )
+        self.assertIsInstance(
+            parse_entitlement({**grant, "grantType": "administrator"}, now), Authorized
+        )
+        paid = {k: v for k, v in grant.items() if k != "grantType"}
+        self.assertIsInstance(
+            parse_entitlement(
+                {
+                    **paid,
+                    "subscriptionStatus": "active",
+                    "validUntil": (now + timedelta(days=1)).isoformat(),
+                },
+                now,
+            ),
+            Authorized,
+        )
+
+    async def test_free_http_access_keeps_credential_ip_and_tenant_boundaries(self):
+        # REQ-014: Real HTTP exercises the shared gate; central provider is an edge fixture.
+        self.payload = {
+            "accountId": "free-account-a",
+            "service": "citation-audit",
+            "entitlement": "unlimited",
+            "grantType": "free",
+        }
+        bearer = {"Authorization": "Bearer free-token"}
+        key = {"X-Api-Key": "free-account-key"}
+        text = b"Free accounts can inspect literal evidence."
+        status, uploaded, _ = await self.post(
+            bearer,
+            "upload_document",
+            {"filename": "free.txt", "content_base64": base64.b64encode(text).decode()},
+        )
+        self.assertEqual(status, 200)
+        document = uploaded["document_id"]
+        self.assertEqual(
+            (await self.post(key, "get_document", {"id": document}))[0], 200
+        )
+        for headers in (bearer, key):
+            async with self.client.post(
+                self.url + "/mcp",
+                headers={**headers, "Accept": "application/json, text/event-stream"},
+                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+            ) as response:
+                self.assertEqual(response.status, 200)
+                self.assertEqual(len((await response.json())["result"]["tools"]), 8)
+        async with self.client.get(
+            self.url + "/files/" + document, headers=bearer
+        ) as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(await response.read(), text)
+        self.assertEqual(
+            self.seen[-1][0]["X-Aileron-Original-Client-IP"], "198.51.100.10"
+        )
+        self.payload = {**self.payload, "accountId": "free-account-b"}
+        self.assertEqual(
+            (await self.post(key, "get_document", {"id": document}))[0], 404
+        )
+        async with self.client.get(
+            self.url + "/files/" + document, headers=bearer
+        ) as response:
+            self.assertEqual(response.status, 404)
+        self.status = 401
+        for headers in (bearer, key):
+            self.assertEqual((await self.post(headers))[0], 401)
 
     async def test_bearer_and_api_key_share_account_without_forwarding_other_secrets(
         self,

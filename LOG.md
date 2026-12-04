@@ -517,3 +517,30 @@ protocol/entrypoint evidence, not an assistant behavior or scientific judgment.
 The initial unexplained upload failure remains recorded as unresolved cause.
 Sanitized Linux and final live receipts are appended under
 docs/e2e-receipts/2026-12-03-runtime-v2; earlier receipts remain unchanged.
+
+## Accept explicit authenticated Free grants
+
+REQ-014 extends the central entitlement grant allowlist to `free` alongside
+`administrator`. The paid DTO is unchanged. Account identity, service,
+unlimited entitlement, mixed subscription-field rejection, credential/IP
+checks and tenant isolation remain enforced. The adapter does not invent a
+payment state or turn an expired paid response into Free access. Shared gateway
+policy owns the Free 10/Paid 100 requests-per-second distinction; all hosted
+functions share the same authorization gate.
+
+Two new tests first reproduced the parser and HTTP 503 rejection. After the
+one-line allowlist change, 19 affected OAuth/server tests passed in 10.841 seconds;
+Ruff and strict auth-module mypy passed. The new real HTTP scenario uses a
+central-provider boundary fixture and checks API-key/OAuth access, upload/read,
+MCP inventory, original bytes, trusted IP forwarding, foreign-account denial
+and revocation. Malformed identities, wrong services, unknown grant types,
+missing fields and mixed subscription fields remain denied. Paid and admin
+variants remain covered. This local proof is not a claim of production Free
+access until the coordinated platform deployment is verified.
+
+Wingbox quick/impact/usages preceded source and test edits. Impact names
+hosted_server plus hosted OAuth/server tests; those real HTTP suites exercise
+PlatformAuthorizer -> parse_entitlement -> the shared library/file boundary.
+The unchanged E2E wrapper is not rerun here. A bounded non-symbol search found
+obsolete unpaid-access wording in docs/hosted-service.md and corrected it;
+historical receipts and published plugin versions remain unchanged.

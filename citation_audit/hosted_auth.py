@@ -71,7 +71,7 @@ def parse_entitlement(raw: object, now: datetime) -> Authorized | Denied:
         return Denied(503, "entitlement_unavailable")
     if "grantType" in raw:
         if (
-            raw["grantType"] != "administrator"
+            raw["grantType"] not in ("administrator", "free")
             or "subscriptionStatus" in raw
             or "validUntil" in raw
         ):
