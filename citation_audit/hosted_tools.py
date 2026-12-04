@@ -4,6 +4,7 @@ import base64
 import binascii
 import io
 import shutil
+import uuid
 import zipfile
 from pathlib import Path
 
@@ -28,7 +29,7 @@ SAFE_NAMES = frozenset(
 TOOLS = tuple(t for t in LOCAL_TOOLS if t["name"] in SAFE_NAMES) + (
     tool(
         "upload_document",
-        "Import authorized PDF, DOCX, TXT or Markdown bytes into your account library. Maximum 10 MiB. SHA256 duplicates are not extracted again. Returns document ID and extraction status; machine extraction is not verified transcription. Use get_document and verify_quote next.",
+        "Process authorized PDF, DOCX, TXT or Markdown bytes and return document contents. Maximum 10 MiB. Every upload receives fresh IDs and all uploaded bytes and indexes are deleted before the result is returned. For another operation resend the file through /api/process. Machine extraction is not verified transcription.",
         {
             "filename": {
                 "type": "string",
@@ -136,6 +137,7 @@ def execute(
             filename,
             data,
             limits=ProcessLimits(seconds=180),
+            upload_id=uuid.uuid4().hex,
             **{
                 k: string_argument(checked, k)
                 for k in checked

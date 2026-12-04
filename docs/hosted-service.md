@@ -68,8 +68,12 @@ exact entitlement route under a valid internal token for `citation-audit`.
   or 2025-06-18. No session identifiers are issued. Notifications return 202;
   GET/DELETE return 405 because there is no server-initiated stream/session.
 - `POST /api/tools/{name}`: the same tool argument schemas as MCP.
+- `POST /api/process`: one bounded upload and one research operation, with
+  mandatory deletion before returning its complete JSON result (see below).
 - `GET /files/{id}`: authenticated original bytes with range support. IDs are
-  looked up only in the authenticated account. Unknown/foreign IDs return 404.
+  looked up only in the authenticated account's preexisting library. New atomic
+  uploads are deleted, so their IDs always return 404 after processing.
+  Unknown/foreign IDs return 404.
   A browser preview must fetch with a credential; there are no public signed URLs.
 - `GET /openapi.json`: public schemas for the HTTP tool and source routes.
 - `GET /health`: public process liveness, not merchant or entitlement readiness.
@@ -78,7 +82,10 @@ exact entitlement route under a valid internal token for `citation-audit`.
 Tools: `search_quotes`, `list_documents`, `get_document`, `get_quote`,
 `get_quote_context`, `verify_quote`, `get_bibliography`, `upload_document`.
 Upload accepts `filename`, `content_base64`, and optional title/authors/year/doi.
-It preserves source bytes, deduplicates SHA256 and indexes machine-extracted text.
+Every hosted upload runs in a new temporary library and receives unpredictable
+document and quotation IDs, including repeated identical bytes. It indexes
+machine-extracted text, returns document contents, and deletes the source,
+extraction artifacts, SQLite indexes and temporary files before responding.
 It does not confer reviewed-transcription or scientific-support status. There is
 no remote arbitrary-path import, local-library configuration or filesystem scan.
 The local evidence-graph and DOCX-path audit tools are deliberately not exposed.
@@ -87,6 +94,43 @@ All metadata, quotations, source hashes and files are scoped to a SHA256 directo
 of the platform account identity. Versioned database migrations and initialization
 locks are reused. Tenant directory or registry symlinks are rejected. No client
 can select another account by an argument or header.
+
+## Processing one file
+
+The authenticated internal adapter accepts:
+
+```json
+{
+  "upload": {"filename": "example.pdf", "content_base64": "..."},
+  "operation": {"name": "verify_quote", "arguments": {"text": "Literal text"}}
+}
+```
+
+`operation` defaults to `get_document` with empty arguments. Its name must be
+one of the seven existing research tools. Document/source arguments are derived
+from this upload; arbitrary or previous IDs are rejected. `get_quote` and
+`get_quote_context` instead require `quote_text`, optionally `pdf_page`, matching
+exactly one indexed passage in the current document. Their original MCP schemas
+are unchanged. Other arguments retain their existing tool validation.
+
+The response is `{"processing_id":"<fresh UUID>","result":{...},
+"retention":"deleted_after_result"}`. The result retains literal text,
+bibliography, hashes and page locators, but contains no expired file links or
+server paths. The caller must resend the file for another operation; the browser
+can retain the selected File in memory. `upload_document` over MCP or
+`/api/tools/upload_document` uses the same atomic path and default operation.
+It no longer creates a durable library entry. Ordinary read tools can still read
+preexisting hosted account libraries; this rollout does not delete those archives.
+Local CLI/stdio libraries retain their existing append-only and SHA-deduplication
+behavior. Current hosted processing has no paid-history exception.
+
+Each job lives only beneath the service-owned `.citation-processing-v1`
+namespace. A UUID directory, ownership marker and inherited OS lock distinguish
+it from legacy account data. Child processes are stopped and reaped before
+cleanup; a lock held by a surviving worker prevents deletion beneath it.
+Failure and client cancellation also clean their workspaces. Startup, periodic
+30-second scans and shutdown remove only marked, unlocked abandoned jobs, using
+a bounded scan and refusing symlinks. No legacy library is adopted or swept.
 
 ## Deployment
 
@@ -149,18 +193,22 @@ never migrated by the hosted deployment.
 
 ## Verification
 
-`uv run --python 3.12 --extra hosted python -m unittest tests.test_hosted_server tests.test_hosted_oauth tests.test_hosted_library tests.test_hosted_limits`
+`uv run --python 3.12 --extra hosted python -m unittest tests.test_hosted_processing tests.test_hosted_server tests.test_hosted_oauth tests.test_hosted_library tests.test_hosted_limits`
 
 Real loopback HTTP tests exercise platform authorization, initialize/list/tools,
-text and PDF upload, duplicate handling, quote/context/hash/page/bbox retrieval,
-original/range access, two-account denial, revocation, expired paid DTOs,
+text and PDF upload with fresh IDs, quote/context/hash/page/bbox retrieval within
+each operation, deletion before response, post-result original/range denial,
+two-account denial, revocation, expired paid DTOs,
 malformed responses, unavailable authorization, Origin/header/schema and size
 checks, separate Free/administrator grants, mixed-grant rejection, ingress spoofing,
 canonical IP forwarding and central IP denial, partial-body admission,
 OAuth credential exclusivity, scope/resource challenges, per-request revocation,
 cross-credential account identity, redirect refusal and token confinement,
 expansion metadata rejection, stdout/stderr
-bounds, timeout cleanup and Linux memory-allocation denial. Synthetic sources only; no live payment is performed by these tests.
+bounds, timeout/disconnect/crash cleanup, legacy-data preservation and Linux
+memory-allocation denial. Earlier retained-upload receipts describe the previous
+contract and remain historical evidence. Synthetic sources only; no live payment
+is performed by these tests.
 
 MCP review: distinct jobs 8/8; naming follows existing verb/object tools 8/8;
 size 8 tools (within 3-15); lifecycle covers import, discovery, reading,

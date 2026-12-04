@@ -2,23 +2,30 @@
 
 import argparse
 import asyncio
+import contextlib
 import hmac
 import json
 import logging
 import os
 import resource
 import sqlite3
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
 
 from aiohttp import ClientSession, web
 
+from citation_audit.hosted_atomic import check_process
 from citation_audit.hosted_auth import (
     Denied,
     PlatformAuthorizer,
     authentication_challenge,
     parse_client_ip,
     parse_credentials,
+)
+from citation_audit.hosted_lifecycle import (
+    process_file,
+    sweep_abandoned,
+    sweep_periodically,
 )
 from citation_audit.hosted_process import run_operation
 from citation_audit.hosted_tools import (
@@ -70,6 +77,57 @@ def openapi() -> dict[str, object]:
                 "200": {"description": "Original source bytes"},
                 "206": {"description": "Source byte range"},
                 "404": {"description": "Source not in this account"},
+            },
+        }
+    }
+    upload_schema = next(
+        t["inputSchema"] for t in TOOLS if t["name"] == "upload_document"
+    )
+    paths["/api/process"] = {
+        "post": {
+            "operationId": "processUploadedSource",
+            "description": "Upload a file and run one research operation atomically. All source bytes, temporary files and indexes are deleted before the result is returned. Default operation: get_document. Quote operations require unique literal quote_text and optional pdf_page instead of a previous ID.",
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "required": ["upload"],
+                            "additionalProperties": False,
+                            "properties": {
+                                "upload": upload_schema,
+                                "operation": {
+                                    "type": "object",
+                                    "required": ["name", "arguments"],
+                                    "additionalProperties": False,
+                                    "properties": {
+                                        "name": {
+                                            "type": "string",
+                                            "enum": [
+                                                t["name"]
+                                                for t in TOOLS
+                                                if t["name"] != "upload_document"
+                                            ],
+                                        },
+                                        "arguments": {"type": "object"},
+                                    },
+                                },
+                            },
+                        }
+                    }
+                },
+            },
+            "responses": {
+                "200": {
+                    "description": "Result with fresh processing_id and retention=deleted_after_result"
+                },
+                "400": {
+                    "description": "Invalid file, operation or non-unique selector"
+                },
+                "401": {"description": "Authentication required"},
+                "403": {"description": "Access or scope required"},
+                "503": {"description": "Busy or cleanup/storage unavailable"},
             },
         }
     }
@@ -161,7 +219,7 @@ def create_app(
             response = web.json_response({"error": "request_timeout"}, status=408)
         except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
             response = web.json_response({"error": "invalid_request"}, status=400)
-        except (OSError, sqlite3.Error) as exc:
+        except (OSError, sqlite3.Error, RuntimeError) as exc:
             logging.error("Hosted storage failure (%s)", type(exc).__name__)
             response = web.json_response({"error": "storage_unavailable"}, status=503)
         finally:
@@ -220,8 +278,20 @@ def create_app(
         name = request.match_info["name"]
         arguments = check_arguments(name, await read_json(request))
         try:
-            payload = await run_operation(storage, request[ACCOUNT], name, arguments)
+            payload = (
+                await process_file(storage, request[ACCOUNT], {"upload": arguments})
+                if name == "upload_document"
+                else await run_operation(storage, request[ACCOUNT], name, arguments)
+            )
             return web.json_response(payload)
+        except KeyError:
+            raise web.HTTPNotFound() from None
+
+    async def process(request: web.Request) -> web.StreamResponse:
+        payload = check_process(await read_json(request))
+        try:
+            result = await process_file(storage, request[ACCOUNT], payload)
+            return web.json_response(result)
         except KeyError:
             raise web.HTTPNotFound() from None
 
@@ -261,12 +331,14 @@ def create_app(
                     error(identifier, -32602, "Invalid initialize params")
                 )
             payload = {
-                "protocolVersion": params["protocolVersion"]
-                if params["protocolVersion"] in SUPPORTED
-                else PROTOCOL,
+                "protocolVersion": (
+                    params["protocolVersion"]
+                    if params["protocolVersion"] in SUPPORTED
+                    else PROTOCOL
+                ),
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": "citation-audit", "version": "0.2.0"},
-                "instructions": "Upload authorized source bytes. Use verify_quote for literal wording and get_quote_context before assessing scientific support. Machine extraction is not verified transcription. Each request requires platform OAuth authorization or your API key.",
+                "instructions": "Upload authorized source bytes to receive document contents; new uploaded bytes and indexes are deleted before the result. For another research operation, resend the source through /api/process. Existing read tools access only preexisting account data. Machine extraction is not verified transcription or scientific support. Each request requires platform OAuth authorization or your API key.",
             }
         elif method == "ping":
             payload = {}
@@ -287,8 +359,10 @@ def create_app(
                     error(identifier, -32602, "Invalid tool or arguments")
                 )
             try:
-                content = await run_operation(
-                    storage, request[ACCOUNT], name, arguments
+                content = (
+                    await process_file(storage, request[ACCOUNT], {"upload": arguments})
+                    if name == "upload_document"
+                    else await run_operation(storage, request[ACCOUNT], name, arguments)
                 )
                 payload = {
                     "content": [{"type": "text", "text": json.dumps(content)}],
@@ -314,6 +388,7 @@ def create_app(
         client_max_size=MAX_BODY,
         middlewares=[boundary],
         handler_args={
+            "handler_cancellation": True,
             "auto_decompress": False,
             "read_bufsize": 8192,
             "lingering_time": 0,
@@ -328,6 +403,20 @@ def create_app(
     app.router.add_route("*", "/mcp", mcp)
     app.router.add_get("/files/{id}", files)
     app.router.add_post("/api/tools/{name}", api_tool)
+    app.router.add_post("/api/process", process)
+
+    async def processing_lifecycle(app: web.Application) -> AsyncIterator[None]:
+        await asyncio.to_thread(sweep_abandoned, storage)
+        sweeper = asyncio.create_task(sweep_periodically(storage))
+        try:
+            yield
+        finally:
+            sweeper.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await sweeper
+            await asyncio.to_thread(sweep_abandoned, storage)
+
+    app.cleanup_ctx.append(processing_lifecycle)
     return app
 
 

@@ -180,9 +180,14 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
             {"filename": "free.txt", "content_base64": base64.b64encode(text).decode()},
         )
         self.assertEqual(status, 200)
-        document = uploaded["document_id"]
+        # REQ-015: Free OAuth uploads return complete results and erase the source.
+        self.assertEqual(uploaded["retention"], "deleted_after_result")
         self.assertEqual(
-            (await self.post(key, "get_document", {"id": document}))[0], 200
+            uploaded["result"]["contents"]["records"][0]["text"], text.decode()
+        )
+        document = uploaded["result"]["id"]
+        self.assertEqual(
+            (await self.post(key, "get_document", {"id": document}))[0], 404
         )
         for headers in (bearer, key):
             async with self.client.post(
@@ -195,8 +200,7 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
         async with self.client.get(
             self.url + "/files/" + document, headers=bearer
         ) as response:
-            self.assertEqual(response.status, 200)
-            self.assertEqual(await response.read(), text)
+            self.assertEqual(response.status, 404)
         self.assertEqual(
             self.seen[-1][0]["X-Aileron-Original-Client-IP"], "198.51.100.10"
         )
@@ -239,7 +243,13 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
             },
         )
         self.assertEqual(code, 200)
-        document = uploaded["document_id"]
+        # REQ-015: Paid OAuth access does not bypass mandatory processing cleanup.
+        self.assertEqual(uploaded["retention"], "deleted_after_result")
+        self.assertEqual(
+            uploaded["result"]["contents"]["records"][0]["text"],
+            "OAuth tenant evidence.",
+        )
+        document = uploaded["result"]["id"]
         sent, body = self.seen[-1]
         self.assertEqual(body, {"service": "citation-audit"})
         self.assertEqual(sent["Authorization"], token["Authorization"])
@@ -251,8 +261,7 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
         async with self.client.get(
             self.url + "/files/" + document, headers=token
         ) as response:
-            self.assertEqual(response.status, 200)
-            self.assertEqual(await response.read(), b"OAuth tenant evidence.")
+            self.assertEqual(response.status, 404)
         async with self.client.post(
             self.url + "/mcp",
             headers={**token, "Accept": "application/json, text/event-stream"},
@@ -266,7 +275,7 @@ class HostedOAuthTests(unittest.IsolatedAsyncioTestCase):
                     {"X-Api-Key": "key_account_a"}, "get_document", {"id": document}
                 )
             )[0],
-            200,
+            404,
         )
         self.assertNotIn("Authorization", self.seen[-1][0])
         self.account = "account-b"

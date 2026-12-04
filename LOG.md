@@ -544,3 +544,54 @@ PlatformAuthorizer -> parse_entitlement -> the shared library/file boundary.
 The unchanged E2E wrapper is not rerun here. A bounded non-symbol search found
 obsolete unpaid-access wording in docs/hosted-service.md and corrected it;
 historical receipts and published plugin versions remain unchanged.
+
+## Erase each new hosted source after its result
+
+REQ-015 follows the explicit per-result deletion policy, replacing the earlier
+retained-upload contract. A new authenticated `/api/process` request accepts one
+file and one existing research operation. MCP/HTTP `upload_document` uses the
+same atomic path with `get_document` as its default. Every invocation creates
+unpredictable processing/document/quotation IDs; repeated bytes are processed
+in a fresh library. Literal quote selectors resolve only one passage from the
+current source. Results retain scientific text, locators and hashes while
+removing expired file links and server paths. Local imports keep their original
+append-only, SHA-deduplicated behavior. Legacy hosted libraries are not swept.
+
+Each atomic workspace has an exact ownership marker and an inherited OS lease.
+Workers are stopped and reaped before originals, extraction files, databases
+and temporary files are removed. Cleanup completes before a success response;
+client disconnection and failures take the same path. Startup, periodic and
+shutdown recovery examine only bounded, marked, unlocked processing directories,
+rejecting symlinks. A reproduced race where the janitor wins after lease release
+now treats an already-removed workspace as successful cleanup.
+
+Verification used Python 3.12 and real loopback HTTP/subprocesses. The new
+initial erasure test failed on the old persistent response (missing retention).
+Eight atomic operation tests passed in 50.504 seconds; five focused crash,
+client-abort and timeout checks passed in 10.708 seconds. The janitor race first
+failed with FileNotFoundError, then all four workspace tests passed. A separate
+inherited-child lease test verifies that recovery waits until the owned worker
+is killed and reaped. The updated local hosted E2E passed 17 checks: all seven
+research operations use the atomic HTTP adapter, while upload is exercised via
+MCP. It does not claim that seven separate MCP ID lookups survive deletion.
+
+The first existing hosted/OAuth/library/limits/diagnostic run passed 24 of 30
+checks. Five failures and one error exposed old retention assertions plus an
+unwanted empty directory from startup cleanup. Startup now leaves absent storage
+unchanged; the old own-ID/range/duplicate expectations were explicitly replaced
+with fresh-ID, literal content, stable SHA and deletion assertions. All six
+failed cases then passed in 59.404 seconds. Historical retained-upload receipts
+remain unchanged. Another 36 local-library, context, literal-verification and
+metadata tests passed in 5.834 seconds. Ruff, Black and strict hosted mypy pass.
+No live deployment or payment was exercised by these checks.
+
+Wingbox impact preceded all edited Python files and tests. Ingestion reaches
+API/context/verification and their suites; the 36 compatibility checks cover
+those unchanged local defaults. Hosted tools/process reach server, limits and
+metadata tests; the existing affected suites plus atomic HTTP tests cover them.
+Lifecycle reaches server and its new tests; hosted_flows reaches local_hosted
+and the E2E entrypoint, exercised through the real local driver. New atomic
+execution is reached through the actual worker process and HTTP routes.
+`wingbox analyze`, `impact` and `usages` were used; final queries retained the
+reported stale-graph exception because the host's single build slot was occupied.
+Reachability is not a claim that lexical verification proves scientific support.

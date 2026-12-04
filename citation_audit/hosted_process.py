@@ -110,6 +110,8 @@ async def run_bounded(
     limits: ProcessLimits,
     *,
     own_group: bool = True,
+    temporary_root: Path | None = None,
+    inherited_fds: tuple[int, ...] = (),
 ) -> bytes:
     prefix = (
         "import resource,sys; "
@@ -125,10 +127,16 @@ async def run_bounded(
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
         start_new_session=own_group,
+        pass_fds=inherited_fds,
         env={
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
             "LANG": "C.UTF-8",
             "PYTHONDONTWRITEBYTECODE": "1",
+            **(
+                {"TMPDIR": str(temporary_root)}
+                if temporary_root is not None
+                else {"TMPDIR": os.environ["TMPDIR"]} if "TMPDIR" in os.environ else {}
+            ),
         },
     )
     assert (
@@ -181,7 +189,13 @@ async def run_bounded(
 
 
 async def run_operation(
-    storage: Path, account: str, operation: str, arguments: dict[str, object]
+    storage: Path,
+    account: str,
+    operation: str,
+    arguments: dict[str, object],
+    *,
+    temporary_root: Path | None = None,
+    inherited_fds: tuple[int, ...] = (),
 ) -> dict[str, object]:
     program = "from citation_audit.hosted_process import worker_main; worker_main()"
     incoming = json.dumps(
@@ -193,7 +207,14 @@ async def run_operation(
         }
     ).encode()
     try:
-        output = await run_bounded(program, (), incoming, ProcessLimits())
+        output = await run_bounded(
+            program,
+            (),
+            incoming,
+            ProcessLimits(),
+            temporary_root=temporary_root,
+            inherited_fds=inherited_fds,
+        )
     except (ValueError, OSError, MemoryError, RuntimeError) as exc:
         log_failure(type(exc).__name__, "worker_process")
         raise
@@ -218,6 +239,7 @@ async def run_operation(
 
 
 def worker_main() -> None:
+    from citation_audit.hosted_atomic import execute_atomic
     from citation_audit.hosted_tools import execute, source_file
 
     value: dict[str, object]
@@ -226,7 +248,10 @@ def worker_main() -> None:
     try:
         raw = json.loads(sys.stdin.buffer.read(14 * 1024 * 1024 + 65536))
         root = Path(raw["storage"])
-        if raw["operation"] == "_source_file":
+        if raw["operation"] == "_process":
+            phase = "tool_execution"
+            value = execute_atomic(root, raw["account"], raw["arguments"])
+        elif raw["operation"] == "_source_file":
             phase = "source_lookup"
             value = {
                 "path": str(source_file(root, raw["account"], raw["arguments"]["id"]))
@@ -241,9 +266,9 @@ def worker_main() -> None:
         error_class = type(exc).__name__
         response = {
             "error": "processing_failed",
-            "error_class": error_class
-            if error_class in _ERROR_CLASSES
-            else "UnknownError",
+            "error_class": (
+                error_class if error_class in _ERROR_CLASSES else "UnknownError"
+            ),
             "error_phase": phase,
         }
     json.dump(response, sys.stdout)

@@ -134,17 +134,14 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
                 "title": "Synthetic source",
             },
         )
-        doc = result["result"]["structuredContent"]["document_id"]
-        _, result = await self.call(
-            "verify_quote", {"text": text.decode(), "source": doc}
-        )
+        # REQ-015: Each response is complete; no upload ID survives processing.
+        payload = result["result"]["structuredContent"]
+        self.assertEqual(payload["retention"], "deleted_after_result")
+        doc = payload["result"]["id"]
+        quote = payload["result"]["contents"]["records"][0]["id"]
         self.assertEqual(
-            result["result"]["structuredContent"]["verdict"], "exact_match"
+            payload["result"]["contents"]["records"][0]["text"], text.decode()
         )
-        _, result = await self.call("search_quotes", {"query": "Scientific"})
-        quote = result["result"]["structuredContent"]["records"][0]["id"]
-        _, result = await self.call("get_quote_context", {"quote_id": quote})
-        self.assertFalse(result["result"].get("isError"))
         for name, args in [
             ("get_document", {"id": doc}),
             ("get_quote", {"id": quote}),
@@ -152,13 +149,11 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         ]:
             _, result = await self.call(name, args, "dwg_account_b")
             self.assertTrue(result["result"]["isError"])
-        for key, expected in [("dwg_account_a", 200), ("dwg_account_b", 404)]:
+        for key, expected in [("dwg_account_a", 404), ("dwg_account_b", 404)]:
             async with self.client.get(
                 self.url + "/files/" + doc, headers={"X-Api-Key": key}
             ) as response:
                 self.assertEqual(response.status, expected)
-                if expected == 200:
-                    self.assertEqual(await response.read(), text)
         self.assertTrue(
             all(body == {"service": "citation-audit"} for _, body in self.seen)
         )
@@ -173,7 +168,11 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
                 "content_base64": base64.b64encode(b"Admin tenant source.").decode(),
             },
         )
-        document = uploaded["result"]["structuredContent"]["document_id"]
+        # REQ-015: Administrator uploads use the same mandatory erasure lifecycle.
+        self.assertEqual(
+            uploaded["result"]["structuredContent"]["retention"], "deleted_after_result"
+        )
+        document = uploaded["result"]["structuredContent"]["result"]["id"]
         _, other = await self.call("get_document", {"id": document}, "dwg_account_b")
         self.assertTrue(other["result"]["isError"])
         self.status = 401
@@ -354,8 +353,8 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         await self.auth_runner.cleanup()
         self.assertEqual((await self.call("list_documents"))[0], 503)
 
-    async def test_size_base64_duplicate_and_openapi(self):
-        # REQ-009: Bounded upload rejects malformed bytes and never reextracts duplicates.
+    async def test_size_base64_fresh_upload_and_openapi(self):
+        # REQ-015: Bounded uploads reject malformed bytes and always use fresh identities.
         for args in (
             {"filename": "a.txt", "content_base64": "not base64"},
             {"filename": "a.txt", "content_base64": ""},
@@ -369,19 +368,24 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
         }
         _, first = await self.call("upload_document", args)
         _, second = await self.call("upload_document", args)
-        self.assertFalse(first["result"]["structuredContent"]["duplicate"])
-        self.assertTrue(second["result"]["structuredContent"]["duplicate"])
+        first = first["result"]["structuredContent"]
+        second = second["result"]["structuredContent"]
+        self.assertEqual(first["retention"], "deleted_after_result")
+        self.assertEqual(second["retention"], "deleted_after_result")
+        self.assertNotEqual(first["result"]["id"], second["result"]["id"])
+        self.assertEqual(first["result"]["sha256"], second["result"]["sha256"])
         async with self.client.get(self.url + "/openapi.json") as r:
             schema = await r.json()
             self.assertEqual(r.status, 200)
             self.assertIn("/api/tools/upload_document", schema["paths"])
+            self.assertIn("/api/process", schema["paths"])
             self.assertEqual(
                 schema["components"]["securitySchemes"]["ApiKey"]["name"], "X-Api-Key"
             )
         from citation_audit.hosted_server import MAX_BODY
 
         async with self.client.post(
-            self.url + "/api/tools/upload_document",
+            self.url + "/api/process",
             headers={"X-Api-Key": "dwg_account_a", "Content-Type": "application/json"},
             data=b"x" * (MAX_BODY + 1),
         ) as r:
@@ -417,22 +421,43 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
             + str(xref).encode()
             + b"\n%%EOF\n"
         )
+        # REQ-015: Re-uploading the same bytes obtains fresh, complete page evidence.
         async with self.client.post(
-            self.url + "/api/tools/upload_document",
+            self.url + "/api/process",
             headers={"X-Api-Key": "dwg_account_a"},
             json={
-                "filename": "source.pdf",
-                "content_base64": base64.b64encode(data).decode(),
+                "upload": {
+                    "filename": "source.pdf",
+                    "content_base64": base64.b64encode(data).decode(),
+                }
+            },
+        ) as page_response:
+            self.assertEqual(page_response.status, 200)
+            page = (await page_response.json())["result"]["contents"]["records"][0]
+            self.assertEqual(page["pdf_page"], 1)
+            self.assertEqual(len(page["bbox"]), 4)
+        async with self.client.post(
+            self.url + "/api/process",
+            headers={"X-Api-Key": "dwg_account_a"},
+            json={
+                "upload": {
+                    "filename": "source.pdf",
+                    "content_base64": base64.b64encode(data).decode(),
+                },
+                "operation": {
+                    "name": "get_quote_context",
+                    "arguments": {"quote_text": text},
+                },
             },
         ) as r:
             self.assertEqual(r.status, 200)
-            doc = (await r.json())["document_id"]
-        _, response = await self.call("get_document", {"id": doc})
-        quote = response["result"]["structuredContent"]["contents"]["records"][0]
+            payload = await r.json()
+        # REQ-015: PDF page/bbox/hash evidence is returned before the file is erased.
+        self.assertEqual(payload["retention"], "deleted_after_result")
+        context = payload["result"]
+        doc = context["source"]["id"]
+        quote = context["selected"]
         self.assertEqual(quote["pdf_page"], 1)
-        self.assertEqual(len(quote["bbox"]), 4)
-        _, response = await self.call("get_quote_context", {"quote_id": quote["id"]})
-        context = response["result"]["structuredContent"]
         self.assertEqual(context["selected"]["text"], text)
         self.assertEqual(
             context["source"]["actual_sha256"], hashlib.sha256(data).hexdigest()
@@ -442,8 +467,7 @@ class HostedHTTPTests(unittest.IsolatedAsyncioTestCase):
             self.url + "/files/" + doc,
             headers={"X-Api-Key": "dwg_account_a", "Range": "bytes=0-4"},
         ) as r:
-            self.assertEqual(r.status, 206)
-            self.assertEqual(await r.read(), b"%PDF-")
+            self.assertEqual(r.status, 404)
             self.assertEqual(r.headers["Cache-Control"], "no-store")
 
     async def test_admission_precedes_partial_body_read(self):

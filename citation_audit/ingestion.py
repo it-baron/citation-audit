@@ -8,6 +8,7 @@ import re
 import sqlite3
 import sys
 import tempfile
+import uuid
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
@@ -79,7 +80,10 @@ def index_bytes(
     doi: str = "",
     *,
     limits: ProcessLimits | None = None,
+    upload_id: str | None = None,
 ) -> dict:
+    if upload_id is not None and uuid.UUID(upload_id).hex != upload_id:
+        raise ValueError("Invalid hosted upload identity")
     suffix = Path(filename).suffix.lower()
     if suffix not in SUFFIXES:
         raise ValueError("Supported files: PDF, DOCX, TXT, MD")
@@ -129,7 +133,7 @@ def index_bytes(
         else:
             with original.open("xb") as handle:
                 handle.write(data)
-        document_id = "ref-upload-" + sha
+        document_id = "ref-upload-" + (upload_id or sha)
         clean_title = title.strip() or Path(filename).stem
         citation = ". ".join(
             v for v in (authors.strip(), clean_title, year.strip(), canonical) if v
@@ -167,7 +171,11 @@ def index_bytes(
                 "extraction_order": order,
             }
             quote = {
-                "id": f"upload-quote-{sha}-{order:06d}",
+                "id": (
+                    "upload-quote-" + uuid.uuid4().hex
+                    if upload_id
+                    else f"upload-quote-{sha}-{order:06d}"
+                ),
                 "title": clean_title + " - " + fragment["locator"],
                 "text": fragment["text"],
                 "status": "reported",

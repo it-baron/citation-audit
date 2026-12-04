@@ -190,6 +190,30 @@ class Client:
         self.tool_names.add(name)
         return object_value(result["structuredContent"])
 
+    async def process(
+        self,
+        upload: dict[str, object],
+        name: str,
+        arguments: dict[str, object] | None = None,
+    ) -> dict[str, object]:
+        # REQ-015: Each covered operation resends the file; retained IDs are never reused.
+        response = await self.request(
+            "POST",
+            "/api/process",
+            payload={
+                "upload": upload,
+                "operation": {"name": name, "arguments": arguments or {}},
+            },
+        )
+        require(response.status == 200, f"Atomic {name} HTTP status {response.status}")
+        payload = response.json()
+        require(
+            payload.get("retention") == "deleted_after_result",
+            "Missing processing-erasure receipt",
+        )
+        self.tool_names.add(name)
+        return object_value(payload["result"])
+
 
 async def hosted_flow(
     client: Client, secondary: Credential, checks: Checks, manifest: dict[str, object]
@@ -271,60 +295,85 @@ async def hosted_flow(
         "doi": "10.1234/citation-audit-demo",
     }
     checks.metadata["synthetic_upload"] = {"sha256": sha, "arguments": arguments}
+    # REQ-015: New hosted uploads never share persistent IDs, even for identical bytes.
     uploaded = await client.call("upload_document", arguments)
-    document = string(uploaded["document_id"])
     duplicate = await client.call("upload_document", arguments)
+    source = object_value(uploaded["result"])
+    document = string(source["id"])
     require(
-        duplicate["duplicate"] is True and duplicate["document_id"] == document,
-        "SHA duplicate reuse failed",
+        uploaded["retention"] == duplicate["retention"] == "deleted_after_result",
+        "Mandatory erasure missing",
+    )
+    require(
+        document != object_value(duplicate["result"])["id"],
+        "Repeated upload reused its ID",
+    )
+    require(
+        uploaded["processing_id"] != duplicate["processing_id"],
+        "Processing identity reused",
+    )
+    checks.metadata["operation_transport"] = (
+        "MCP upload_document plus atomic HTTP /api/process for file-backed research operations"
     )
     checks.passed(
-        "hosted-upload", "Authorized synthetic PDF import and SHA duplicate reuse"
+        "hosted-upload",
+        "Identical uploads produce fresh IDs and completed erasure receipts",
     )
-    listed = await client.call("list_documents")
+    listed = await client.process(arguments, "list_documents")
     require(
-        any(item["id"] == document for item in objects(listed["documents"])),
-        "Imported document absent",
+        any(
+            item["title"] == "Synthetic E2E source"
+            for item in objects(listed["documents"])
+        ),
+        "Current uploaded source absent",
     )
-    checks.passed("hosted-list", "Imported source appears in authenticated library")
-    source = await client.call("get_document", {"id": document})
+    checks.passed(
+        "hosted-list", "Only the current atomic source appears in its temporary library"
+    )
+    source = await client.process(arguments, "get_document")
     passages = objects(object_value(source["contents"])["records"])
     require(bool(passages), "Imported PDF has no indexed passage")
     quote_id = string(passages[0]["id"])
     require(passages[0]["pdf_page"] == 1, "Physical PDF page lost")
     bbox = passages[0]["bbox"]
     require(isinstance(bbox, list) and len(bbox) == 4, "PDF bounding box missing")
-    checks.passed("hosted-document", "Document content includes physical page and bbox")
-    search = await client.call(
-        "search_quotes", {"query": "checking", "source": document}
+    checks.passed(
+        "hosted-document", "Atomic document contents retain physical page and bbox"
     )
+    search = await client.process(arguments, "search_quotes", {"query": "checking"})
     require(
-        any(item["id"] == quote_id for item in objects(search["records"])),
-        "Source-filtered BM25 did not retrieve quote",
+        any(
+            item["text"] == SOURCE_TEXT and item["sha256"] == sha
+            for item in objects(search["records"])
+        ),
+        "Current-file BM25 lost literal evidence/hash",
     )
-    checks.passed("hosted-search", "BM25 source filter retrieves exact passage ID")
-    quote = await client.call("get_quote", {"id": quote_id})
+    checks.passed(
+        "hosted-search", "BM25 searches only the supplied file, preserving source SHA"
+    )
+    quote = await client.process(
+        arguments, "get_quote", {"quote_text": SOURCE_TEXT, "pdf_page": 1}
+    )
     require(
         quote["text"] == SOURCE_TEXT and quote["sha256"] == sha,
-        "Stored literal text/hash mismatch",
+        "Literal text/hash mismatch",
     )
-    checks.passed("hosted-quote", "Complete stored quotation equals synthetic original")
-    exact = await client.call("verify_quote", {"text": SOURCE_TEXT, "source": document})
+    checks.passed(
+        "hosted-quote", "Unique literal selector retrieves the supplied source passage"
+    )
+    exact = await client.process(arguments, "verify_quote", {"text": SOURCE_TEXT})
     require(exact["verdict"] == "exact_match", "Literal quote did not match")
     match = objects(exact["matches"])[0]
     require(
-        match["source_id"] == document
-        and match["pdf_page"] == 1
-        and match["sha256"] == sha,
+        match["pdf_page"] == 1 and match["sha256"] == sha,
         "Literal match provenance invalid",
     )
     require(
         match["registry_verified"] is False,
         "Machine extraction promoted to reviewed transcription",
     )
-    altered = await client.call(
-        "verify_quote",
-        {"text": SOURCE_TEXT.replace("make", "do not make"), "source": document},
+    altered = await client.process(
+        arguments, "verify_quote", {"text": SOURCE_TEXT.replace("make", "do not make")}
     )
     require(altered["verdict"] == "no_exact_match", "Altered negation accepted")
     require(
@@ -332,10 +381,12 @@ async def hosted_flow(
     )
     checks.passed(
         "hosted-verification",
-        "Literal exact vs negated mismatch, source/page/hash and lexical differences; no semantic proof",
+        "Literal vs negated mismatch, source/page/hash and lexical differences; no semantic proof",
     )
-    context = await client.call(
-        "get_quote_context", {"quote_id": quote_id, "surrounding": 2}
+    context = await client.process(
+        arguments,
+        "get_quote_context",
+        {"quote_text": SOURCE_TEXT, "pdf_page": 1, "surrounding": 2},
     )
     require(context["status"] == "ready", "Source context unresolved")
     require(
@@ -349,43 +400,42 @@ async def hosted_flow(
         "Current source bytes mismatch",
     )
     require(
+        "file_url" not in provenance and "source_path" not in provenance,
+        "Deleted source has a dangling access link",
+    )
+    require(
         object_value(context["coverage"])["full_source_coverage"] == "unknown",
         "Context window overclaims source coverage",
     )
     require(bool(context["limits"]), "Semantic limitations missing")
     checks.passed(
         "hosted-context",
-        "Literal context/current SHA/page; full-source coverage unknown, support assessed separately",
+        "Literal context/current SHA/page checked during processing; no retained file link",
     )
-    bibliography = await client.call("get_bibliography")
-    objects(bibliography["publications"])
+    bibliography = await client.process(arguments, "get_bibliography")
     require(
-        source["id"] == document and bool(source["citation"]),
-        "Imported bibliographic identity missing",
+        bool(objects(bibliography["publications"])) and bool(source["citation"]),
+        "Current bibliographic metadata missing",
     )
     checks.passed(
         "hosted-bibliography",
-        "Bibliography API responds; imported source citation is available in document metadata",
+        "Bibliography describes the just-uploaded temporary source",
     )
     file = await client.request("GET", "/files/" + document)
-    require(
-        file.status == 200
-        and hashlib.sha256(file.body).hexdigest() == sha
-        and file.body == pdf,
-        "Downloaded original bytes differ",
-    )
     ranged = await client.request(
         "GET", "/files/" + document, extra={"Range": "bytes=0-4"}
     )
-    require(ranged.status == 206 and ranged.body == b"%PDF-", "PDF range broken")
+    require(
+        file.status == ranged.status == 404,
+        "Completed source remains available after mandatory deletion",
+    )
     checks.passed(
-        "hosted-files",
-        "Authenticated source download preserves bytes/hash and206 range",
+        "hosted-files", "Original bytes and ranges cannot be fetched after the result"
     )
     await negative_flows(client, secondary, document, quote_id, checks)
     require(
         client.tool_names == declared,
-        "Not every dynamically declared tool was executed successfully",
+        "Not every dynamically declared operation was covered through atomic HTTP or MCP upload",
     )
     checks.passed(
         "hosted-rate-observation",
@@ -434,8 +484,18 @@ async def negative_flows(
                 "content_base64": base64.b64encode(foreign_text.encode()).decode(),
             },
         )
-        foreign_id = string(foreign["document_id"])
-        await client.call("get_document", {"id": foreign_id})
+        foreign_result = object_value(foreign["result"])
+        foreign_id = string(foreign_result["id"])
+        require(
+            objects(object_value(foreign_result["contents"])["records"])[0]["text"]
+            == foreign_text,
+            "Foreign account processing did not return its own source",
+        )
+        require(
+            foreign["retention"] == "deleted_after_result",
+            "Foreign account skipped cleanup",
+        )
+        await client.call("get_document", {"id": foreign_id}, failed=True)
         for name, args in (
             ("get_document", {"id": document}),
             ("get_quote", {"id": quote_id}),
@@ -451,7 +511,7 @@ async def negative_flows(
     await client.call("get_document", {"id": foreign_id}, failed=True)
     checks.passed(
         "hosted-isolation",
-        "Two valid authorized accounts: both directions reject foreign synthetic source IDs and bytes",
+        "Two valid accounts process their own source; completed IDs/bytes are unavailable in either direction",
     )
     await client.call("list_documents")
     checks.passed(
