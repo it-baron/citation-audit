@@ -618,3 +618,28 @@ strict hexadecimal. No persistent IDs or archive contents are restored.
 Canonical UUID/default MCP upload plus all atomic REST research operations pass
 (2 tests, 25.555 seconds). Final strict hosted mypy and Ruff pass; no package
 version or dependency changes are required for the pinned deployment wheel.
+
+## Keep threaded document parsing within hosted memory limits
+
+A real Linux DOCX upload failed although the same synthetic source parsed on
+macOS. The bounded worker's 128 MiB address-space limit was exhausted by glibc's
+per-thread allocation arenas: synchronous parsing succeeded, threaded parsing
+failed inside lxml, and a single arena allowed both under the same limit. The
+worker now sets MALLOC_ARENA_MAX=1 before starting Python. CPU, memory, output,
+cleanup and authentication limits are unchanged.
+
+The new real threaded-DOCX regression failed on the deployed image before the
+change. Six Linux checks then passed in a network-disabled, read-only 512 MiB
+container, including the unchanged address-space denial, real HTTP/MCP DOCX,
+PDF quote/context page 1 and page 2 rejection, and temporary-directory erasure.
+The affected HTTP/MCP, limits, observability and OAuth suite passed 44 tests in
+38.859 seconds; Ruff, Black and the existing strict hosted mypy invocation passed.
+The original production PDF selector failure remains separate evidence until a
+live retest; the same selector succeeded in the isolated old Linux image.
+
+Wingbox analyze/impact ran before edits for hosted_process.py and both test
+files. Its dependents include ingestion, hosted_lifecycle, hosted_tools and
+hosted_server; the transport/processing/limits/observability/OAuth tests exercise
+these paths. A single-thread graph refresh followed the change; diff_functions
+identified run_bounded and the two test classes, and usages links run_bounded to
+limits, observability and processing tests. No local-library contract changed.

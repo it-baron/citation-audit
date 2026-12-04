@@ -132,6 +132,8 @@ async def run_bounded(
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
             "LANG": "C.UTF-8",
             "PYTHONDONTWRITEBYTECODE": "1",
+            # Per-thread glibc arenas otherwise exhaust the virtual-memory bound.
+            "MALLOC_ARENA_MAX": "1",
             **(
                 {"TMPDIR": str(temporary_root)}
                 if temporary_root is not None

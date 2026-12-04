@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import io
 import json
 import os
 import subprocess
@@ -11,6 +12,8 @@ import unittest
 import uuid
 from pathlib import Path
 from unittest.mock import patch
+
+from docx import Document
 
 from citation_audit.hosted_lifecycle import NAMESPACE, sweep_abandoned, workspace
 from citation_audit.hosted_process import ProcessLimits, run_bounded
@@ -24,6 +27,102 @@ class AtomicHTTPTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncTearDown(self):
         await self.fixture.asyncTearDown()
+
+    async def test_pdf_page_selectors_work_through_http_and_mcp_and_erase_sources(self):
+        # REQ-015: Physical PDF page selectors retain literal matching and cleanup.
+        text = "Evidence is checked."
+        stream = f"BT /F1 12 Tf 50 750 Td ({text}) Tj ET".encode()
+        objects = [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+            f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream",
+        ]
+        pdf = b"%PDF-1.4\n"
+        offsets = []
+        for index, value in enumerate(objects, 1):
+            offsets.append(len(pdf))
+            pdf += f"{index} 0 obj\n".encode() + value + b"\nendobj\n"
+        start = len(pdf)
+        pdf += b"xref\n0 6\n0000000000 65535 f \n"
+        pdf += b"".join(f"{offset:010d} 00000 n \n".encode() for offset in offsets)
+        pdf += f"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{start}\n%%EOF".encode()
+        upload = {
+            "filename": "source.pdf",
+            "content_base64": base64.b64encode(pdf).decode(),
+        }
+        for name in ("get_quote", "get_quote_context"):
+            for protocol in ("http", "mcp"):
+                operation = {
+                    "name": name,
+                    "arguments": {"quote_text": text, "pdf_page": 1},
+                }
+                if protocol == "http":
+                    async with self.fixture.client.post(
+                        self.fixture.url + "/api/process",
+                        headers={"X-Api-Key": "dwg_account_a"},
+                        json={"upload": upload, "operation": operation},
+                    ) as response:
+                        self.assertEqual(response.status, 200)
+                        payload = await response.json()
+                else:
+                    code, response = await self.fixture.call(
+                        "upload_document", {**upload, "operation": operation}
+                    )
+                    self.assertEqual(code, 200)
+                    self.assertNotIn("error", response)
+                    payload = response["result"]["structuredContent"]
+                result = payload["result"]
+                passage = result if name == "get_quote" else result["selected"]
+                self.assertEqual(passage["text"], text)
+                self.assertEqual(passage["pdf_page"], 1)
+                self.assertEqual(payload["retention"], "deleted_after_result")
+                self.assert_clean()
+            async with self.fixture.client.post(
+                self.fixture.url + "/api/process",
+                headers={"X-Api-Key": "dwg_account_a"},
+                json={
+                    "upload": upload,
+                    "operation": {
+                        "name": name,
+                        "arguments": {"quote_text": text, "pdf_page": 2},
+                    },
+                },
+            ) as response:
+                self.assertEqual(response.status, 400)
+            self.assert_clean()
+
+    async def test_docx_body_works_through_http_and_mcp_before_erasure(self):
+        # REQ-015: Real OOXML and independent python-docx parsing fit hosted limits.
+        document = Document()
+        document.add_paragraph("Evidence is checked.")
+        buffer = io.BytesIO()
+        document.save(buffer)
+        upload = {
+            "filename": "source.docx",
+            "content_base64": base64.b64encode(buffer.getvalue()).decode(),
+        }
+        for protocol in ("http", "mcp"):
+            if protocol == "http":
+                async with self.fixture.client.post(
+                    self.fixture.url + "/api/process",
+                    headers={"X-Api-Key": "dwg_account_a"},
+                    json={"upload": upload},
+                ) as response:
+                    self.assertEqual(response.status, 200)
+                    payload = await response.json()
+            else:
+                code, response = await self.fixture.call("upload_document", upload)
+                self.assertEqual(code, 200)
+                self.assertNotIn("error", response)
+                payload = response["result"]["structuredContent"]
+            self.assertEqual(
+                payload["result"]["contents"]["records"][0]["text"],
+                "Evidence is checked.",
+            )
+            self.assertEqual(payload["retention"], "deleted_after_result")
+            self.assert_clean()
 
     async def test_mcp_upload_returns_result_after_erasure(self):
         # REQ-015: upload_document cannot retain a newly uploaded source.

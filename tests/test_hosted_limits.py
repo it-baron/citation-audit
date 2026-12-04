@@ -8,6 +8,25 @@ import zipfile
 
 
 class HostedLimitsTests(unittest.IsolatedAsyncioTestCase):
+    async def test_threaded_docx_parsing_fits_the_existing_worker_memory_bound(self):
+        # REQ-015: Small valid DOCX files must parse within the unchanged worker limit.
+        from citation_audit.hosted_process import ProcessLimits, run_bounded
+
+        program = """
+import asyncio, io
+from docx import Document
+document = Document()
+document.add_paragraph('Evidence is checked.')
+data = io.BytesIO()
+document.save(data)
+async def main():
+    parsed = await asyncio.to_thread(Document, io.BytesIO(data.getvalue()))
+    print(parsed.paragraphs[0].text)
+asyncio.run(main())
+"""
+        result = await run_bounded(program, (), b"", ProcessLimits(seconds=10))
+        self.assertEqual(result.strip(), b"Evidence is checked.")
+
     def test_archive_declared_expansion_rejected_before_extraction(self):
         # REQ-009: Only ZIP metadata is read; the advertised giant entry is never opened.
         from citation_audit.hosted_tools import validate_archive
