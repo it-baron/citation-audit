@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 from unittest.mock import patch
 
@@ -34,12 +35,65 @@ class AtomicHTTPTests(unittest.IsolatedAsyncioTestCase):
             },
         )
         payload = response["result"]["structuredContent"]
+        self.assertEqual(
+            str(uuid.UUID(payload["processing_id"])), payload["processing_id"]
+        )
         self.assertEqual(payload["retention"], "deleted_after_result")
         self.assertEqual(
             payload["result"]["contents"]["records"][0]["text"], "Evidence is checked."
         )
         self.assertFalse(list(Path(self.fixture.tmp.name).rglob("*.sqlite")))
         self.assertFalse(list(Path(self.fixture.tmp.name).rglob("original.*")))
+
+    async def test_mcp_upload_can_run_each_research_operation_before_erasure(self):
+        # REQ-015: Remote MCP agents can research a file without retaining its IDs.
+        for name, arguments in (
+            ("get_document", {}),
+            ("list_documents", {}),
+            ("get_bibliography", {}),
+            ("search_quotes", {"query": "Evidence"}),
+            ("verify_quote", {"text": "Evidence is checked."}),
+            ("get_quote", {"quote_text": "Evidence is checked."}),
+            ("get_quote_context", {"quote_text": "Evidence is checked."}),
+        ):
+            code, response = await self.fixture.call(
+                "upload_document",
+                {
+                    "filename": "source.txt",
+                    "content_base64": base64.b64encode(
+                        b"Evidence is checked."
+                    ).decode(),
+                    "operation": {"name": name, "arguments": arguments},
+                },
+            )
+            self.assertEqual(code, 200)
+            self.assertNotIn("error", response, name)
+            payload = response["result"]["structuredContent"]
+            self.assertEqual(payload["retention"], "deleted_after_result")
+            self.assertIsInstance(payload["result"], dict)
+            if name == "verify_quote":
+                self.assertEqual(payload["result"]["verdict"], "exact_match")
+            self.assert_clean()
+
+    async def test_mcp_upload_rejects_malformed_atomic_operation(self):
+        # REQ-015: Nested operation validation cannot admit arbitrary paths or tools.
+        for operation in (
+            None,
+            {},
+            {"name": "audit_document", "arguments": {}},
+            {"name": "get_document", "arguments": []},
+            {"name": "get_quote", "arguments": {"id": "previous"}},
+        ):
+            code, response = await self.fixture.call(
+                "upload_document",
+                {
+                    "filename": "source.txt",
+                    "content_base64": "RXZpZGVuY2Uu",
+                    "operation": operation,
+                },
+            )
+            self.assertEqual(code, 200)
+            self.assertEqual(response["error"]["code"], -32602)
 
     async def process(
         self,

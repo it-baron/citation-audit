@@ -595,3 +595,26 @@ execution is reached through the actual worker process and HTTP routes.
 `wingbox analyze`, `impact` and `usages` were used; final queries retained the
 reported stale-graph exception because the host's single build slot was occupied.
 Reachability is not a claim that lexical verification proves scientific support.
+
+## Keep atomic research available through MCP
+
+A real MCP regression exposed the discoverability gap in the first atomic
+adapter: clients could upload a file but needed a separate REST call to select
+a research operation. The hosted upload_document schema now accepts the same
+optional operation object; its seven supported names and literal quote selectors
+are described in tools/list. Existing tool names, local MCP schemas and all prior
+fields remain unchanged. The metadata test permits exactly this additive optional
+field and still compares the remaining contract to the historical receipt.
+
+The new MCP workflow first failed with -32602. All seven nested research
+operations, malformed-operation checks and three metadata checks then passed
+(5 tests, 19.643 seconds). The updated real local MCP E2E passed 17 checks and
+records its dispatch method accurately: each operation resends the file through
+upload_document.operation. The earlier atomic REST E2E remains valid evidence.
+The gateway cross-review also found that its UUID validator requires canonical
+hyphenated processing IDs. A real HTTP regression reproduced the mismatch;
+responses now format their UUID canonically while internal directory names remain
+strict hexadecimal. No persistent IDs or archive contents are restored.
+Canonical UUID/default MCP upload plus all atomic REST research operations pass
+(2 tests, 25.555 seconds). Final strict hosted mypy and Ruff pass; no package
+version or dependency changes are required for the pinned deployment wheel.

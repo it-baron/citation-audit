@@ -197,16 +197,13 @@ class Client:
         arguments: dict[str, object] | None = None,
     ) -> dict[str, object]:
         # REQ-015: Each covered operation resends the file; retained IDs are never reused.
-        response = await self.request(
-            "POST",
-            "/api/process",
-            payload={
-                "upload": upload,
+        payload = await self.call(
+            "upload_document",
+            {
+                **upload,
                 "operation": {"name": name, "arguments": arguments or {}},
             },
         )
-        require(response.status == 200, f"Atomic {name} HTTP status {response.status}")
-        payload = response.json()
         require(
             payload.get("retention") == "deleted_after_result",
             "Missing processing-erasure receipt",
@@ -313,7 +310,7 @@ async def hosted_flow(
         "Processing identity reused",
     )
     checks.metadata["operation_transport"] = (
-        "MCP upload_document plus atomic HTTP /api/process for file-backed research operations"
+        "MCP upload_document.operation resends the file for each research operation"
     )
     checks.passed(
         "hosted-upload",
@@ -435,7 +432,7 @@ async def hosted_flow(
     await negative_flows(client, secondary, document, quote_id, checks)
     require(
         client.tool_names == declared,
-        "Not every dynamically declared operation was covered through atomic HTTP or MCP upload",
+        "Not every dynamically declared research operation was covered through atomic MCP upload",
     )
     checks.passed(
         "hosted-rate-observation",

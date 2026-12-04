@@ -81,7 +81,8 @@ exact entitlement route under a valid internal token for `citation-audit`.
 
 Tools: `search_quotes`, `list_documents`, `get_document`, `get_quote`,
 `get_quote_context`, `verify_quote`, `get_bibliography`, `upload_document`.
-Upload accepts `filename`, `content_base64`, and optional title/authors/year/doi.
+Upload accepts `filename`, `content_base64`, optional title/authors/year/doi,
+and an optional `operation` object with the schema below.
 Every hosted upload runs in a new temporary library and receives unpredictable
 document and quotation IDs, including repeated identical bytes. It indexes
 machine-extracted text, returns document contents, and deletes the source,
@@ -118,7 +119,10 @@ The response is `{"processing_id":"<fresh UUID>","result":{...},
 bibliography, hashes and page locators, but contains no expired file links or
 server paths. The caller must resend the file for another operation; the browser
 can retain the selected File in memory. `upload_document` over MCP or
-`/api/tools/upload_document` uses the same atomic path and default operation.
+`/api/tools/upload_document` uses the same atomic path: place `operation` beside
+`filename` and `content_base64` in the tool arguments. Omitting it uses the
+default operation. MCP agents can therefore run all research operations with
+the file attached each time, without requiring a separate REST client.
 It no longer creates a durable library entry. Ordinary read tools can still read
 preexisting hosted account libraries; this rollout does not delete those archives.
 Local CLI/stdio libraries retain their existing append-only and SHA-deduplication

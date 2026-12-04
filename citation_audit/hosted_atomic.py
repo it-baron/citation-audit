@@ -18,10 +18,21 @@ class ProcessRequest(TypedDict):
     operation: Operation
 
 
+def upload_request(arguments: dict[str, object]) -> ProcessRequest:
+    raw: dict[str, object] = {
+        "upload": {key: value for key, value in arguments.items() if key != "operation"}
+    }
+    if "operation" in arguments:
+        raw["operation"] = arguments["operation"]
+    return check_process(raw)
+
+
 def check_process(raw: object) -> ProcessRequest:
     if not isinstance(raw, dict) or set(raw) - {"upload", "operation"}:
         raise ValueError("Expected upload and optional operation")
     upload = check_arguments("upload_document", raw.get("upload"))
+    if "operation" in upload:
+        raise ValueError("Operation belongs beside upload, not inside it")
     operation = raw.get("operation", {"name": "get_document", "arguments": {}})
     if (
         not isinstance(operation, dict)

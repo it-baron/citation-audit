@@ -14,7 +14,7 @@ from pathlib import Path
 
 from aiohttp import ClientSession, web
 
-from citation_audit.hosted_atomic import check_process
+from citation_audit.hosted_atomic import check_process, upload_request
 from citation_audit.hosted_auth import (
     Denied,
     PlatformAuthorizer,
@@ -83,6 +83,14 @@ def openapi() -> dict[str, object]:
     upload_schema = next(
         t["inputSchema"] for t in TOOLS if t["name"] == "upload_document"
     )
+    upload_schema = {
+        **upload_schema,
+        "properties": {
+            key: value
+            for key, value in upload_schema["properties"].items()
+            if key != "operation"
+        },
+    }
     paths["/api/process"] = {
         "post": {
             "operationId": "processUploadedSource",
@@ -279,7 +287,7 @@ def create_app(
         arguments = check_arguments(name, await read_json(request))
         try:
             payload = (
-                await process_file(storage, request[ACCOUNT], {"upload": arguments})
+                await process_file(storage, request[ACCOUNT], upload_request(arguments))
                 if name == "upload_document"
                 else await run_operation(storage, request[ACCOUNT], name, arguments)
             )
@@ -338,7 +346,7 @@ def create_app(
                 ),
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": "citation-audit", "version": "0.2.0"},
-                "instructions": "Upload authorized source bytes to receive document contents; new uploaded bytes and indexes are deleted before the result. For another research operation, resend the source through /api/process. Existing read tools access only preexisting account data. Machine extraction is not verified transcription or scientific support. Each request requires platform OAuth authorization or your API key.",
+                "instructions": "Call upload_document with authorized bytes and optional operation to run any research tool before automatic deletion. Resend the source for each operation; prior IDs cannot be reused. Existing standalone read tools access only preexisting account data. Machine extraction is not verified transcription or scientific support. Each request requires platform OAuth authorization or your API key.",
             }
         elif method == "ping":
             payload = {}
@@ -354,14 +362,17 @@ def create_app(
                 return web.json_response(error(identifier, -32602, "Invalid tool name"))
             try:
                 arguments = check_arguments(name, params.get("arguments", {}))
+                atomic = (
+                    upload_request(arguments) if name == "upload_document" else None
+                )
             except ValueError:
                 return web.json_response(
                     error(identifier, -32602, "Invalid tool or arguments")
                 )
             try:
                 content = (
-                    await process_file(storage, request[ACCOUNT], {"upload": arguments})
-                    if name == "upload_document"
+                    await process_file(storage, request[ACCOUNT], atomic)
+                    if atomic is not None
                     else await run_operation(storage, request[ACCOUNT], name, arguments)
                 )
                 payload = {

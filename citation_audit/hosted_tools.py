@@ -26,11 +26,29 @@ SAFE_NAMES = frozenset(
         "get_bibliography",
     )
 )
+OPERATION_SCHEMA = {
+    "type": "object",
+    "description": "Optional research operation on this upload before deletion; defaults to get_document. Resend the file for every operation.",
+    "required": ["name", "arguments"],
+    "additionalProperties": False,
+    "properties": {
+        "name": {
+            "type": "string",
+            "enum": sorted(SAFE_NAMES),
+            "description": "Existing research operation to run on the uploaded file.",
+        },
+        "arguments": {
+            "type": "object",
+            "description": "Arguments for the named operation. Omit document/source IDs. For get_quote or get_quote_context use quote_text and optional pdf_page; literal text must identify one passage.",
+        },
+    },
+}
 TOOLS = tuple(t for t in LOCAL_TOOLS if t["name"] in SAFE_NAMES) + (
     tool(
         "upload_document",
-        "Process authorized PDF, DOCX, TXT or Markdown bytes and return document contents. Maximum 10 MiB. Every upload receives fresh IDs and all uploaded bytes and indexes are deleted before the result is returned. For another operation resend the file through /api/process. Machine extraction is not verified transcription.",
+        "Process authorized PDF, DOCX, TXT or Markdown bytes, maximum 10 MiB. Optional operation runs any listed research tool, such as verify_quote or get_quote_context, on this file before deletion; default is get_document. Every invocation has fresh IDs. All uploaded bytes and indexes are deleted before its result; resend the file for another operation. Quote operations use unique literal quote_text with optional pdf_page instead of previous IDs. Machine extraction is not verified transcription or scientific support.",
         {
+            "operation": OPERATION_SCHEMA,
             "filename": {
                 "type": "string",
                 "minLength": 1,
@@ -75,6 +93,10 @@ def check_arguments(name: object, arguments: object) -> dict[str, object]:
     if definition is None:
         raise ValueError("Unknown tool")
     checked = validate_arguments(definition["inputSchema"], arguments)
+    if name == "upload_document" and "operation" in checked:
+        operation = validate_arguments(OPERATION_SCHEMA, checked["operation"])
+        if not isinstance(operation["arguments"], dict):
+            raise ValueError("Operation arguments must be an object")
     for key, value in checked.items():
         minimum = definition["inputSchema"]["properties"][key].get("minLength", 0)
         if isinstance(value, str) and len(value) < minimum:
@@ -112,6 +134,8 @@ def execute(
 ) -> dict[str, object]:
     checked = check_arguments(name, arguments)
     if name == "upload_document":
+        if "operation" in checked:
+            raise ValueError("Research operations require the atomic hosted adapter")
         filename = string_argument(checked, "filename")
         if (
             filename in (".", "..")

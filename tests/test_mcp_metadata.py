@@ -31,9 +31,18 @@ class ToolMetadataTests(unittest.TestCase):
             / "docs/e2e-receipts/2026-12-03-v1/live-diagnostic.json"
         )
         previous = json.loads(receipt.read_text())["metadata"]["tools"]
+        current = json.loads(json.dumps(HOSTED_TOOLS))
+        upload = next(item for item in current if item["name"] == "upload_document")
+        # REQ-015: Only the explicitly agreed optional atomic operation is additive.
+        operation = upload["inputSchema"]["properties"].pop("operation")
+        self.assertNotIn("operation", upload["inputSchema"]["required"])
+        self.assertEqual(operation["required"], ["name", "arguments"])
+        self.assertFalse(operation["additionalProperties"])
         self.assertEqual(
-            request_contract(list(HOSTED_TOOLS)), request_contract(previous)
+            set(operation["properties"]["name"]["enum"]),
+            {item["name"] for item in current if item["name"] != "upload_document"},
         )
+        self.assertEqual(request_contract(current), request_contract(previous))
         self.assertEqual(
             request_contract(
                 {

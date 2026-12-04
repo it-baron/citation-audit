@@ -130,7 +130,7 @@ async def process_file(
         )
         identifier = current.identifier
     return {
-        "processing_id": identifier,
+        "processing_id": str(uuid.UUID(identifier)),
         "result": result,
         "retention": "deleted_after_result",
     }
